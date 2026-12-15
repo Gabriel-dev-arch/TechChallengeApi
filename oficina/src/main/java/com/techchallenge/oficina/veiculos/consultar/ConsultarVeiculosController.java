@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@Tag(name = "Veiculos", description = "Consultar Veiculos")
+@Tag(name = "Veículos", description = "Cadastro, consulta, atualização e remoção de veículos")
 @RestController
 @RequestMapping("/veiculos")
 public class ConsultarVeiculosController {
@@ -26,8 +26,8 @@ public class ConsultarVeiculosController {
 
 	@GetMapping
 	@Operation(
-			summary = "Consultar veiculos pela placa",
-			description = "Consultar veiculos pela placa"
+			summary = "Consultar veículos pela placa",
+			description = "Consulta os veículos pela placa"
 	)
 	public PagedModel<VeiculoResponse> listar(@RequestParam(required = false) String placa,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
@@ -38,8 +38,8 @@ public class ConsultarVeiculosController {
 
 	@GetMapping("/{id}")
 	@Operation(
-			summary = "Consultar veiculos pelo ID",
-			description = "Consultar veiculos pelo ID"
+			summary = "Consultar veículo pelo ID",
+			description = "Retorna os dados de um veículo"
 	)
 	public VeiculoResponse buscar(@PathVariable UUID id) {
 		return service.buscar(id);

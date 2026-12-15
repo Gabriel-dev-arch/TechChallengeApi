@@ -276,7 +276,7 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── reativar/     POST   /pecas-insumos/{id}/reativacao
 │   ├── dominio/      PecaInsumoRepository, PecaInsumoResponse, TipoItem, UnidadeMedida, exceções
 │   └── entidades/    PecaInsumo (regras de estoque)
-├── ordem_servico/
+├── ordemservico/
 │   ├── cadastrar/    abertura da OS, inclusão de serviços e peças/insumos e avanço de status
 │   ├── consultar/    consultas de OS
 │   ├── dominio/      OrdemServicoRepository, DTOs de resposta, exceções e estados da OS (statusos)

@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@Tag(name = "Servicos", description = "Atualizar Servicos")
+@Tag(name = "Serviços", description = "Cadastro, consulta, atualização e remoção de serviços")
 @RestController
 @RequestMapping("/servicos")
 public class AtualizarServicoController {
@@ -21,8 +21,8 @@ public class AtualizarServicoController {
 
 	@PutMapping("/{id}")
 	@Operation(
-			summary = "Atualizar servico",
-			description = "Atualizar servico"
+			summary = "Atualizar serviço",
+			description = "Atualiza os dados de um serviço"
 	)
 	public ServicoResponse atualizar(@PathVariable UUID id, @Valid @RequestBody AtualizarServicoRequest request) {
 		return service.atualizar(id, request);

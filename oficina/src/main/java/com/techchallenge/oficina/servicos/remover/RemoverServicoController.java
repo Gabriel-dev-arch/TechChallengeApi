@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@Tag(name = "Servicos", description = "Remover Servicos")
+@Tag(name = "Serviços", description = "Cadastro, consulta, atualização e remoção de serviços")
 @RestController
 @RequestMapping("/servicos")
 public class RemoverServicoController {
@@ -20,7 +20,7 @@ public class RemoverServicoController {
 
 	@DeleteMapping("/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	@Operation(summary = "Remover servico", description = "Remover servico")
+	@Operation(summary = "Remover serviço", description = "Remove um serviço")
 	public void remover(@PathVariable UUID id) {
 		service.remover(id);
 	}

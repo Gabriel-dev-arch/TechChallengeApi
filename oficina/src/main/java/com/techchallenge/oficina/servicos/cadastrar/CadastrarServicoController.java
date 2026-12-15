@@ -13,7 +13,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
-@Tag(name = "Servicos", description = "Criar Servicos")
+@Tag(name = "Serviços", description = "Cadastro, consulta, atualização e remoção de serviços")
 @RestController
 @RequestMapping("/servicos")
 public class CadastrarServicoController {
@@ -26,8 +26,8 @@ public class CadastrarServicoController {
 
 	@PostMapping
 	@Operation(
-			summary = "Cadastrar servicos",
-			description = "Cadastrar servicos"
+			summary = "Cadastrar serviço",
+			description = "Cadastra um novo serviço"
 	)
 	public ResponseEntity<ServicoResponse> cadastrar(@Valid @RequestBody CadastrarServicoRequest request) {
 		ServicoResponse servico = service.cadastrar(request);
