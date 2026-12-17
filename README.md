@@ -2,6 +2,8 @@
 
 Back-end monolítico (MVP) do sistema de atendimento e execução de serviços da oficina — FIAP SOAT, Tech Challenge Fase 1.
 
+Link para o vídeo da entrega: https://youtu.be/8qXBd_--2aU
+
 ## Sumário
 
 - [Objetivo do projeto](#objetivo-do-projeto)
@@ -274,7 +276,7 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── reativar/     POST   /pecas-insumos/{id}/reativacao
 │   ├── dominio/      PecaInsumoRepository, PecaInsumoResponse, TipoItem, UnidadeMedida, exceções
 │   └── entidades/    PecaInsumo (regras de estoque)
-├── ordem_servico/
+├── ordemservico/
 │   ├── cadastrar/    abertura da OS, inclusão de serviços e peças/insumos e avanço de status
 │   ├── consultar/    consultas de OS
 │   ├── dominio/      OrdemServicoRepository, DTOs de resposta, exceções e estados da OS (statusos)

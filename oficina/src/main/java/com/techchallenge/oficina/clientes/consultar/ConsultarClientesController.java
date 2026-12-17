@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
-@Tag(name = "Clientes", description = "Consultar Clientes")
+@Tag(name = "Clientes", description = "Cadastro, consulta, atualização e remoção de clientes")
 @RestController
 @RequestMapping("/clientes")
 public class ConsultarClientesController {
@@ -25,7 +25,7 @@ public class ConsultarClientesController {
 	}
 
 	@GetMapping
-	@Operation(summary = "Listar Clientes", description = "Listar Clientes")
+	@Operation(summary = "Listar clientes", description = "Lista os clientes, com filtro opcional por documento")
 	public PagedModel<ClienteResponse> listar(@RequestParam(required = false) String documento,
 			@RequestParam(defaultValue = "0") @Min(0) int page,
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size) {
@@ -34,7 +34,7 @@ public class ConsultarClientesController {
 	}
 
 	@GetMapping("/{id}")
-	@Operation(summary = "Buscar Clientes pelo ID", description = "Buscar Clientes pelo ID")
+	@Operation(summary = "Buscar cliente pelo ID", description = "Retorna os dados de um cliente")
 	public ClienteResponse buscar(@PathVariable UUID id) {
 		return service.buscar(id);
 	}

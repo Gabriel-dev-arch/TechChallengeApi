@@ -12,7 +12,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
-@Tag(name = "Servicos", description = "Consultar Servicos")
+@Tag(name = "Serviços", description = "Cadastro, consulta, atualização e remoção de serviços")
 @RestController
 @RequestMapping("/servicos")
 public class ConsultarServicoController {
@@ -24,7 +24,7 @@ public class ConsultarServicoController {
 	}
 
 	@GetMapping("/{id}")
-	@Operation(summary = "Busca servicos pelo ID", description = "Busca servicos pelo ID")
+	@Operation(summary = "Buscar serviço pelo ID", description = "Retorna os dados de um serviço")
 	public ResponseEntity<ServicoResponse> consultar(@PathVariable UUID id) {
 		ServicoResponse servico = service.listar(id);
 		URI location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").build(servico.id());
@@ -32,13 +32,13 @@ public class ConsultarServicoController {
 	}
 
 	@GetMapping
-	@Operation(summary = "Listar servicos", description = "Lista servicos")
+	@Operation(summary = "Listar serviços", description = "Lista todos os serviços cadastrados")
 	public ResponseEntity<List<ServicoResponse>> listarTodos() {
 		return ResponseEntity.ok(service.listarTodos());
 	}
 
 	@GetMapping("/descricao")
-	@Operation(summary = "Listar servicos por palavra chave", description = "Listar servicos por palavra chave")
+	@Operation(summary = "Listar serviços por palavra-chave", description = "Lista os serviços cuja descrição contém a palavra-chave")
 	public ResponseEntity<List<Servico>> buscarPorDescricao(@RequestBody ConsultarPorDescricaoServicoRequest request) {
 		return ResponseEntity.ok(service.buscarPorDescricao(request.descricao()));
 	}
