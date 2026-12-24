@@ -36,5 +36,9 @@ public class Funcionario extends BaseEntity {
         this.ativo = ativo;
     }
 
+    public void encriptSenha(Short hash){
+        this.senhaHash = hash;
+    }
+
 }
 
