@@ -111,7 +111,7 @@ class ResponseDTOTest {
         OrdemServico os = new OrdemServico(StatusOS.RECEBIDA, BigDecimal.valueOf(110),
                 List.of(servico), List.of(peca), List.of(new ItemQuantidade(pecaId, BigDecimal.ONE)),
                 "Diagnóstico", veiculo, cliente,
-                new Funcionario("Ana Silva", "ana.silva@empresa.com", (short) 1234, false, true));
+                new Funcionario("Ana Silva", "ana.silva@empresa.com", "1234", false, true));
         setId(os, UUID.randomUUID());
 
         OrdemServicoResponse r1 = OrdemServicoResponse.from(os);

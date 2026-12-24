@@ -1,5 +1,6 @@
 package com.techchallenge.oficina.funcionario.entidades;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.techchallenge.oficina.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -19,8 +20,9 @@ public class Funcionario extends BaseEntity {
     @Column(name = "email", length = 50)
     private String email;
 
-    @Column(name = "senha_hash", nullable = false)
-    private Short senhaHash;
+    @JsonIgnore
+    @Column(name = "senha_hash", nullable = false, length = 60)
+    private String senhaHash;
 
     @Column(name = "admin", nullable = false)
     private Boolean admin;
@@ -28,7 +30,7 @@ public class Funcionario extends BaseEntity {
     @Column(name = "ativo", nullable = false)
     private Boolean ativo;
 
-    public Funcionario(String nome, String email, Short senhaHash, Boolean admin, Boolean ativo) {
+    public Funcionario(String nome, String email, String senhaHash, Boolean admin, Boolean ativo) {
         this.nome = nome;
         this.email = email;
         this.senhaHash = senhaHash;
@@ -36,7 +38,7 @@ public class Funcionario extends BaseEntity {
         this.ativo = ativo;
     }
 
-    public void encriptSenha(Short hash){
+    public void encriptSenha(String hash) {
         this.senhaHash = hash;
     }
 

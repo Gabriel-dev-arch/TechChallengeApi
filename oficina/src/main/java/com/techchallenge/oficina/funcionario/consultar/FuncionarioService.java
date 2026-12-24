@@ -5,7 +5,7 @@ import com.techchallenge.oficina.funcionario.dominio.FuncionarioRequest;
 import com.techchallenge.oficina.funcionario.dominio.FuncionarioResponse;
 import com.techchallenge.oficina.funcionario.entidades.Funcionario;
 import jakarta.validation.Valid;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -14,11 +14,11 @@ import java.util.List;
 public class FuncionarioService {
 
     private final FuncionarioRepository repository;
-    private final BCryptPasswordEncoder bCryptPasswordEncoder;
+    private final PasswordEncoder passwordEncoder;
 
-    public FuncionarioService(FuncionarioRepository repository, BCryptPasswordEncoder bCryptPasswordEncoder) {
+    public FuncionarioService(FuncionarioRepository repository, PasswordEncoder passwordEncoder) {
         this.repository = repository;
-        this.bCryptPasswordEncoder = bCryptPasswordEncoder;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<FuncionarioResponse> consultarFuncionarios() {
@@ -29,8 +29,7 @@ public class FuncionarioService {
 
     public FuncionarioResponse cadastrarFuncionario(@Valid FuncionarioRequest request) {
 
-        Funcionario funcionario = request.from(request);
-        funcionario.encriptSenha(Short.valueOf(bCryptPasswordEncoder.encode(request.senha())));
+        Funcionario funcionario = request.toEntity(passwordEncoder.encode(request.senha()));
 
         return FuncionarioResponse.from(repository.save(funcionario));
     }
