@@ -22,6 +22,7 @@ Link para o vídeo da entrega: https://youtu.be/8qXBd_--2aU
 - [Vídeo da entrega](#vídeo-da-entrega)
 - [Referência das APIs](#referência-das-apis)
 - [Integração contínua](#integração-contínua)
+- [Subida do projeto no kubernetes](#subida-do-projeto-no-kubernetes)
 - [Licença](#licença)
 
 ## Objetivo do projeto
@@ -371,6 +372,10 @@ O workflow `.github/workflows/docker-publish.yml` roda a cada push (em qualquer 
 1. `mvn test` (com Testcontainers);
 2. relatórios de PMD, SpotBugs e Checkstyle, publicados como artefato `static-analysis-reports`;
 3. build da imagem Docker e push para o GitHub Container Registry (`ghcr.io/<owner>/<repo>`), com a tag do nome da branch e a do SHA do commit; na `main` também com `latest`.
+
+## Subida do projeto no kubernetes Local
+
+O guia completo para subir a aplicação, o PostgreSQL, o HPA e o monitoramento opcional (Prometheus + Grafana) no Kubernetes com Minikube está em [`oficina/k8s/README.md`](oficina/k8s/README.md).
 
 ## Licença
 
