@@ -1,7 +1,8 @@
 package com.techchallenge.oficina.funcionario.cadastrar;
 
 import com.techchallenge.oficina.funcionario.consultar.FuncionarioService;
-import com.techchallenge.oficina.funcionario.dominio.FuncionarioRequest;
+import com.techchallenge.oficina.funcionario.dominio.CadastraFuncionarioRequest;
+import com.techchallenge.oficina.funcionario.dominio.FuncionarioResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,7 +25,7 @@ public class CadastrarFuncionarioController {
 
         @PostMapping
         @Operation(summary = "Cadastrar Funcionários", description = "Cadastrar funcionário")
-        public ResponseEntity consultarFuncionarios(@Valid @RequestBody FuncionarioRequest request) {
+        public ResponseEntity<FuncionarioResponse> cadastrarFuncionarios(@Valid @RequestBody CadastraFuncionarioRequest request) {
 
             return ResponseEntity.ok(service.cadastrarFuncionario(request));
         }

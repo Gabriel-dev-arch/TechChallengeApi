@@ -1,7 +1,7 @@
 package com.techchallenge.oficina.funcionario.consultar;
 
+import com.techchallenge.oficina.funcionario.dominio.CadastraFuncionarioRequest;
 import com.techchallenge.oficina.funcionario.dominio.FuncionarioRepository;
-import com.techchallenge.oficina.funcionario.dominio.FuncionarioRequest;
 import com.techchallenge.oficina.funcionario.dominio.FuncionarioResponse;
 import com.techchallenge.oficina.funcionario.entidades.Funcionario;
 import jakarta.validation.Valid;
@@ -27,7 +27,7 @@ public class FuncionarioService {
                 .map(FuncionarioResponse::from).toList();
     }
 
-    public FuncionarioResponse cadastrarFuncionario(@Valid FuncionarioRequest request) {
+    public FuncionarioResponse cadastrarFuncionario(@Valid CadastraFuncionarioRequest request) {
 
         Funcionario funcionario = request.toEntity(passwordEncoder.encode(request.senha()));
 
