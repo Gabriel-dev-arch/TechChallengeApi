@@ -16,8 +16,9 @@ Guia completo, passo a passo, para subir a **Oficina API** (Spring Boot 4 / Java
 - [7. Fazer o deploy no Minikube](#7-fazer-o-deploy-no-minikube)
 - [8. Acessar e testar a aplicação](#8-acessar-e-testar-a-aplicação)
 - [9. Implantar monitoramento opcional (Prometheus + Grafana)](#9-implantar-monitoramento-opcional-prometheus--grafana)
-- [10. Comandos úteis e solução de problemas](#10-comandos-úteis-e-solução-de-problemas)
-- [11. Remover os recursos e encerrar o Minikube](#11-remover-os-recursos-e-encerrar-o-minikube)
+- [10. Executar testes de carga com JMeter](#10-executar-testes-de-carga-com-jmeter)
+- [11. Comandos úteis e solução de problemas](#11-comandos-úteis-e-solução-de-problemas)
+- [12. Remover os recursos e encerrar o Minikube](#12-remover-os-recursos-e-encerrar-o-minikube)
 
 ---
 
@@ -29,6 +30,7 @@ Todos os comandos de deploy assumem que você está no diretório `oficina/` do 
 oficina/
 ├── Dockerfile                        # Build multi-stage (Maven + Temurin 21 JRE Alpine)
 ├── scripts/
+│   ├── oficina-load-test.jmx         # Plano de teste de carga do Apache JMeter
 │   ├── test_scenarios.py             # Testes E2E e carga HTTP
 │   └── test-hpa.sh                   # Gerador de carga in-cluster para validar o HPA
 └── k8s/
@@ -345,7 +347,45 @@ chmod +x scripts/test-hpa.sh
 
 ---
 
-## 10. Comandos úteis e solução de problemas
+## 10. Executar testes de carga com JMeter
+
+O plano [scripts/oficina-load-test.jmx](../scripts/oficina-load-test.jmx) executa testes de carga automatizados nos principais serviços da API:
+
+- **Setup (JWT):** realiza `POST /api/autenticacao/login` e compartilha o token entre os grupos de threads.
+- **Consultas (Leitura):** `GET` em health check, clientes, veículos, serviços, peças/insumos, funcionários e ordens de serviço.
+- **CRUD de Serviços (Escrita):** cria, consulta, atualiza e remove serviços dinamicamente (sem acumular dados no banco).
+
+### Pré-requisitos
+
+- **Apache JMeter 5.6.x** instalado com **Java 17 ou Java 21** (o JMeter 5.6.3 possui incompatibilidade conhecida com Java 25).
+- O `port-forward` da API ativo em outro terminal (`kubectl port-forward svc/oficina-api 8080:80 -n oficina`).
+
+### Executar os testes pelo terminal (modo CLI)
+
+A partir do diretório `oficina/`, execute o plano gerando o arquivo `.jtl` e o relatório HTML:
+
+```bash
+jmeter -n -f -t scripts/oficina-load-test.jmx \
+  -Jhost=localhost -Jport=8080 \
+  -JadminUser=admin -JadminPass=admin123-change-me \
+  -Jduration=300 \
+  -l ./oficina-results.jtl -e -o /oficina-jmeter-report
+```
+
+*(Ajuste `-JadminPass` para corresponder ao valor de `SEGURANCA_ADMIN_PASSWORD` configurado em `k8s/secret.yaml`.)*
+
+Principais parâmetros opcionais que podem ser sobrescritos via `-J`:
+
+- `-Jduration=600`: duração total do teste em segundos (padrão: `300`).
+- `-Jthreads=30` / `-JcrudThreads=30`: número de usuários virtuais (threads) para leitura e CRUD.
+- `-JrampUp=30`: tempo de rampa em segundos para subir todas as threads.
+- `-JthinkTimeMs=0`: intervalo em milissegundos entre requisições.
+
+Ao finalizar, abra o relatório HTML gerado em `/oficina-jmeter-report/index.html` no navegador.
+
+---
+
+## 11. Comandos úteis e solução de problemas
 
 ### Comandos operacionais
 
@@ -373,7 +413,7 @@ kubectl get events -n oficina --sort-by='.lastTimestamp'
 
 ---
 
-## 11. Remover os recursos e encerrar o Minikube
+## 12. Remover os recursos e encerrar o Minikube
 
 ```bash
 # Remover monitoramento (se implantado)
