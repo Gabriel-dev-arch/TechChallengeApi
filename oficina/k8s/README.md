@@ -208,12 +208,9 @@ Se quiser usar essa versão diretamente, **não é necessário fazer build local
    docker build -t <seu-usuario>/oficina-api:<versao> .
    docker push <seu-usuario>/oficina-api:<versao>
    ```
-
-3. **Importante:** em `k8s/app-deployment.yaml`, altere `imagePullPolicy` de `Always` para `IfNotPresent` (ou `Never`). Com `imagePullPolicy: Always`, o Kubernetes tenta baixar a imagem do registry remoto mesmo quando ela já existe localmente no Minikube, resultando em `ImagePullBackOff`.
-
 ---
 
-## 5. Revisar configurações e segredos
+## 5. Revisar configs e secrets
 
 Antes de aplicar os manifestos, revise:
 
@@ -221,8 +218,8 @@ Antes de aplicar os manifestos, revise:
 - **`k8s/secret.yaml`**: credenciais de desenvolvimento local. Antes de usar em ambiente compartilhado ou produção, substitua os valores (ou utilize External Secrets / Sealed Secrets):
   - `POSTGRES_PASSWORD` e `SPRING_DATASOURCE_PASSWORD` (**devem ser iguais**)
   - `SEGURANCA_JWT_SECRET` (**mínimo de 32 caracteres** exigido para HS256)
-  - `SEGURANCA_ADMIN_PASSWORD` (padrão local: `admin123-change-me`)
-  - `SEGURANCA_CLIENTE_PASSWORD` (padrão local: `cliente123-change-me`)
+  - `SEGURANCA_ADMIN_PASSWORD` (padrão local: `admin123`)
+  - `SEGURANCA_CLIENTE_PASSWORD` (padrão local: `cliente123`)
 
 ---
 
@@ -232,8 +229,13 @@ O Minikube inclui o **Kubernetes Dashboard**, uma interface web para inspecionar
 
 Em um terminal separado, inicie o dashboard:
 
+### MacOS
 ```bash
-minikube dashboard
+minikube dashboard --url | head -n 1 | xargs -I {} open "{}#/workloads?namespace=oficina"
+```
+### Linux
+```bash
+minikube dashboard --url | head -n 1 | xargs -I {} xdg-open "{}#/workloads?namespace=oficina"
 ```
 
 O comando habilita o addon automaticamente (caso ainda não esteja ativo), inicia o proxy local e abre a interface no navegador padrão. Se preferir apenas exibir a URL sem abrir o navegador automaticamente:
@@ -248,17 +250,11 @@ A partir do diretório `oficina/`, aplique todos os manifestos via Kustomize:
 kubectl apply -k k8s/
 ```
 
-Acompanhe a inicialização do PostgreSQL e da API (o `initContainer` `wait-for-postgres` aguarda o banco ficar disponível e o Flyway executa automaticamente as migrações na subida da aplicação):
+Acompanhe a inicialização do PostgreSQL e da API:
 
 ```bash
 kubectl rollout status statefulset/postgres -n oficina
 kubectl rollout status deployment/oficina-api -n oficina
-```
-
-Verifique todos os recursos criados:
-
-```bash
-kubectl get all -n oficina
 ```
 
 Para acompanhar os logs da API em tempo real:
@@ -271,22 +267,34 @@ kubectl logs -n oficina -l app.kubernetes.io/name=oficina-api --tail=100 -f
 
 ## 8. Acessar e testar a aplicação
 
-### Expor a API localmente via `port-forward`
+### Expor a API localmente via `port-forward` 
+
+obs: Executar cada comando em uma aba separada no terminal.
 
 ```bash
-kubectl port-forward svc/oficina-api 8080:80 -n oficina
+   # Prometheus -> http://localhost:9090
+   kubectl port-forward svc/prometheus 9090:9090 -n oficina
+
+   # Grafana -> http://localhost:3000 (usuário: admin | senha: admin)
+   kubectl port-forward svc/grafana 3000:3000 -n oficina
+
+   # Postgres -> http://localhost:5432 (usuário: oficina | senha: oficina)
+   kubectl port-forward svc/postgres 5432:5432 -n oficina
+
+   # Posgres -> http://localhost:8080 (usuário: admin | senha: admin123)
+   kubectl port-forward svc/oficina-api 8080:80 -n oficina
 ```
 
 Com o túnel ativo, a API fica disponível nos seguintes endereços:
 
-- **Health check:** http://localhost:8080/api/actuator/health
-- **Swagger UI:** http://localhost:8080/api/swagger-ui.html
-- **Métricas Prometheus:** http://localhost:8080/api/actuator/prometheus
+- **Health check:** http://localhost:8080/actuator/health
+- **Swagger UI:** http://localhost:8080/swagger-ui.html
+- **Métricas Prometheus:** http://localhost:8080/actuator/prometheus
 
-Teste rápido pelo terminal (em outra aba):
+Teste rápido pelo terminal:
 
 ```bash
-curl -s http://localhost:8080/api/actuator/health
+curl -s http://localhost:8080/actuator/health
 ```
 
 ### Popular massa inicial de dados (opcional)
@@ -301,12 +309,6 @@ kubectl exec -i statefulset/postgres -n oficina -- \
 ### Executar testes ponta a ponta (E2E)
 
 Com o `port-forward` ativo em outro terminal (requer apenas Python 3, sem dependências externas):
-
-```bash
-python3 scripts/test_scenarios.py \
-  --base-url http://localhost:8080/api \
-  --admin-pass admin123-change-me
-```
 
 ### Testar o HorizontalPodAutoscaler (HPA)
 
@@ -341,7 +343,7 @@ chmod +x scripts/test-hpa.sh
    # Prometheus -> http://localhost:9090
    kubectl port-forward svc/prometheus 9090:9090 -n oficina
 
-   # Grafana -> http://localhost:3000 (usuário: admin | senha: admin-change-me)
+   # Grafana -> http://localhost:3000 (usuário: admin | senha: admin)
    kubectl port-forward svc/grafana 3000:3000 -n oficina
    ```
 
@@ -351,7 +353,7 @@ chmod +x scripts/test-hpa.sh
 
 O plano [scripts/oficina-load-test.jmx](../scripts/oficina-load-test.jmx) executa testes de carga automatizados nos principais serviços da API:
 
-- **Setup (JWT):** realiza `POST /api/autenticacao/login` e compartilha o token entre os grupos de threads.
+- **Setup (JWT):** realiza `POST /autenticacao/login` e compartilha o token entre os grupos de threads.
 - **Consultas (Leitura):** `GET` em health check, clientes, veículos, serviços, peças/insumos, funcionários e ordens de serviço.
 - **CRUD de Serviços (Escrita):** cria, consulta, atualiza e remove serviços dinamicamente (sem acumular dados no banco).
 
@@ -367,9 +369,9 @@ A partir do diretório `oficina/`, execute o plano gerando o arquivo `.jtl` e o 
 ```bash
 jmeter -n -f -t scripts/oficina-load-test.jmx \
   -Jhost=localhost -Jport=8080 \
-  -JadminUser=admin -JadminPass=admin123-change-me \
+  -JadminUser=admin -JadminPass=admin123 \
   -Jduration=300 \
-  -l ./oficina-results.jtl -e -o /oficina-jmeter-report
+  -l ./oficina-results.jtl -e -o ./oficina-jmeter-report
 ```
 
 *(Ajuste `-JadminPass` para corresponder ao valor de `SEGURANCA_ADMIN_PASSWORD` configurado em `k8s/secret.yaml`.)*
@@ -378,10 +380,10 @@ Principais parâmetros opcionais que podem ser sobrescritos via `-J`:
 
 - `-Jduration=600`: duração total do teste em segundos (padrão: `300`).
 - `-Jthreads=30` / `-JcrudThreads=30`: número de usuários virtuais (threads) para leitura e CRUD.
-- `-JrampUp=30`: tempo de rampa em segundos para subir todas as threads.
+- `-JrampUp=30`: tempo de rampUp em segundos para subir todas as threads.
 - `-JthinkTimeMs=0`: intervalo em milissegundos entre requisições.
 
-Ao finalizar, abra o relatório HTML gerado em `/oficina-jmeter-report/index.html` no navegador.
+Ao finalizar, abra o relatório HTML gerado em `./oficina-jmeter-report/index.html` no navegador.
 
 ---
 

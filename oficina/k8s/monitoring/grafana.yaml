@@ -4,6 +4,16 @@ metadata:
   name: grafana-provisioning
   namespace: oficina
 data:
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: prometheus
+        uid: prometheus
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: true
   dashboard.yml: |
     apiVersion: 1
     providers:
@@ -19,7 +29,7 @@ metadata:
   namespace: oficina
 stringData:
   GF_SECURITY_ADMIN_USER: "admin"
-  GF_SECURITY_ADMIN_PASSWORD: "admin-change-me"
+  GF_SECURITY_ADMIN_PASSWORD: "admin"
 ---
 apiVersion: v1
 kind: Service

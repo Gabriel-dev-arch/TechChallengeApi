@@ -73,6 +73,9 @@ management:
   metrics:
     tags:
       application: oficina-app
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 seguranca:
   jwt:
     secret: ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98
