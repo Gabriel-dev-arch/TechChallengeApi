@@ -2,8 +2,8 @@ package com.techchallenge.oficina.ordemservico.finalizar;
 
 import com.techchallenge.oficina.clientes.dominio.ClienteRepository;
 import com.techchallenge.oficina.clientes.entidades.Cliente;
-import com.techchallenge.oficina.funcionario.dominio.FuncionarioRepository;
 import com.techchallenge.oficina.funcionario.entidades.Funcionario;
+import com.techchallenge.oficina.funcionario.infrastructure.persistence.FuncionarioJpaRepository;
 import com.techchallenge.oficina.ordemservico.cadastrar.request.ItemQuantidade;
 import com.techchallenge.oficina.ordemservico.dominio.OrdemServicoRepository;
 import com.techchallenge.oficina.ordemservico.dominio.statusos.EstadosOS;
@@ -52,7 +52,7 @@ class FinalizarOSApiIntegrationTest {
     @Autowired OrdemServicoRepository repository;
     @Autowired ClienteRepository clientes;
     @Autowired VeiculoRepository veiculos;
-    @Autowired FuncionarioRepository funcionarios;
+    @Autowired FuncionarioJpaRepository funcionarios;
     @Autowired PecaInsumoRepository estoque;
     @Autowired PlatformTransactionManager transactionManager;
     @Autowired JdbcTemplate jdbcTemplate;

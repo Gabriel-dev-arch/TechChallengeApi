@@ -13,6 +13,8 @@ import com.techchallenge.oficina.veiculos.dominio.VeiculoNaoEncontradoException;
 import com.techchallenge.oficina.veiculos.dominio.VeiculoRepository;
 import com.techchallenge.oficina.veiculos.entidades.Veiculo;
 import com.techchallenge.oficina.veiculos.remover.RemoverVeiculoService;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -150,19 +152,20 @@ class VeiculoServicesTest {
 	@Test
 	void listaFiltrandoPorPlacaNormalizada() {
 		when(repository.findByPlaca("ABC1234")).thenReturn(Optional.of(new Veiculo("ABC1234", "Fiat", "Uno", 2010, cliente)));
-		var pagina = consultar.listar("abc-1234", PageRequest.of(0, 20));
-		assertThat(pagina.getContent()).hasSize(1);
-		assertThat(pagina.getContent().get(0).placa()).isEqualTo("ABC1234");
-		assertThat(pagina.getContent().get(0).clienteId()).isEqualTo(CLIENTE_ID);
+		var pagina = consultar.listar("abc-1234", new PageQuery(0, 20));
+		assertThat(pagina.content()).hasSize(1);
+		assertThat(pagina.content().get(0).placa()).isEqualTo("ABC1234");
+		assertThat(pagina.content().get(0).clienteId()).isEqualTo(CLIENTE_ID);
 	}
 
 	@Test
 	void listaSemFiltro() {
-		var pageable = PageRequest.of(0, 20);
-		when(repository.findAll(pageable)).thenReturn(new PageImpl<>(List.of(new Veiculo("ABC1234", "Fiat", "Uno", 2010, cliente))));
-		var pagina = consultar.listar(null, pageable);
-		assertThat(pagina.getContent()).hasSize(1);
-		assertThat(pagina.getContent().get(0).clienteId()).isEqualTo(CLIENTE_ID);
+		var query = new PageQuery(0, 20);
+		when(repository.findAll(query)).thenReturn(new PageResult<>(
+				List.of(new Veiculo("ABC1234", "Fiat", "Uno", 2010, cliente)), 0, 20, 1));
+		var pagina = consultar.listar(null, query);
+		assertThat(pagina.content()).hasSize(1);
+		assertThat(pagina.content().get(0).clienteId()).isEqualTo(CLIENTE_ID);
 	}
 
 	@Test

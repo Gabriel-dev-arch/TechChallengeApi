@@ -1,10 +1,10 @@
 package com.techchallenge.oficina.veiculos;
 
-import com.techchallenge.oficina.clientes.dominio.ClienteRepository;
 import com.techchallenge.oficina.clientes.entidades.Cliente;
+import com.techchallenge.oficina.clientes.infrastructure.persistence.ClienteJpaRepository;
 import com.techchallenge.oficina.support.PostgresTestConfiguration;
-import com.techchallenge.oficina.veiculos.dominio.VeiculoRepository;
 import com.techchallenge.oficina.veiculos.entidades.Veiculo;
+import com.techchallenge.oficina.veiculos.infrastructure.persistence.VeiculoJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -37,10 +37,10 @@ class VeiculoApiIntegrationTest {
 	MockMvc mockMvc;
 
 	@Autowired
-	VeiculoRepository repository;
+	VeiculoJpaRepository repository;
 
 	@Autowired
-	ClienteRepository clienteRepository;
+	ClienteJpaRepository clienteRepository;
 
 	@Autowired
 	JdbcTemplate jdbcTemplate;

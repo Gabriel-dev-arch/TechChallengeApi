@@ -1,10 +1,10 @@
 package com.techchallenge.oficina.pecasinsumos;
 
 import com.jayway.jsonpath.JsonPath;
-import com.techchallenge.oficina.pecasinsumos.dominio.PecaInsumoRepository;
 import com.techchallenge.oficina.pecasinsumos.dominio.TipoItem;
 import com.techchallenge.oficina.pecasinsumos.dominio.UnidadeMedida;
 import com.techchallenge.oficina.pecasinsumos.entidades.PecaInsumo;
+import com.techchallenge.oficina.pecasinsumos.infrastructure.persistence.PecaInsumoJpaRepository;
 import com.techchallenge.oficina.support.PostgresTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class PecaInsumoApiIntegrationTest {
     MockMvc mockMvc;
 
     @Autowired
-    PecaInsumoRepository repository;
+    PecaInsumoJpaRepository repository;
 
     @BeforeEach
     void limparBanco() {

@@ -7,6 +7,7 @@ import com.techchallenge.oficina.clientes.cadastrar.CadastrarClienteService;
 import com.techchallenge.oficina.clientes.consultar.ConsultarClientesService;
 import com.techchallenge.oficina.clientes.dominio.ClienteNaoEncontradoException;
 import com.techchallenge.oficina.clientes.dominio.ClienteRepository;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
 import com.techchallenge.oficina.clientes.dominio.ClienteResponse;
 import com.techchallenge.oficina.clientes.dominio.DocumentoJaCadastradoException;
 import com.techchallenge.oficina.clientes.entidades.Cliente;
@@ -129,10 +130,10 @@ class ClienteServicesTest {
 		when(repository.findByDocumento(CPF))
 				.thenReturn(Optional.of(new Cliente("Maria", "Silva", "maria@email.com", CPF, null)));
 
-		var pagina = consultar.listar("529.982.247-25", PageRequest.of(0, 20));
+		var pagina = consultar.listar("529.982.247-25", new PageQuery(0, 20));
 
-		assertThat(pagina.getContent()).hasSize(1);
-		assertThat(pagina.getContent().get(0).documento()).isEqualTo(CPF);
+		assertThat(pagina.content()).hasSize(1);
+		assertThat(pagina.content().get(0).documento()).isEqualTo(CPF);
 	}
 
 	@Test

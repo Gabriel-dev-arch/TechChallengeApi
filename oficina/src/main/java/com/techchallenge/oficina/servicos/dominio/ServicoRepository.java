@@ -1,12 +1,26 @@
 package com.techchallenge.oficina.servicos.dominio;
 
 import com.techchallenge.oficina.servicos.entidades.Servico;
-import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
-public interface ServicoRepository extends JpaRepository<Servico, UUID> {
+public interface ServicoRepository {
 
-        List<Servico> findByDescricaoContaining(String descricao);
+    List<Servico> findByDescricaoContaining(String descricao);
+
+    Optional<Servico> findById(UUID id);
+
+    List<Servico> findAll();
+
+    List<Servico> findAllById(Iterable<UUID> ids);
+
+    Servico saveAndFlush(Servico servico);
+
+    boolean existsById(UUID id);
+
+    void deleteById(UUID id);
+
+    void flush();
 }

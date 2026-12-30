@@ -12,6 +12,8 @@ import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
 import com.techchallenge.oficina.pecasinsumos.entidades.PecaInsumo;
 import com.techchallenge.oficina.servicos.entidades.Servico;
 import com.techchallenge.oficina.shared.persistence.BaseEntity;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import com.techchallenge.oficina.veiculos.entidades.Veiculo;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,9 +21,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.math.BigDecimal;
@@ -112,14 +111,14 @@ class ConsultarOSServiceTest {
     @DisplayName("Deve listar ordens de serviço por status com paginação")
     void deveListarPorStatus() {
         OrdemServico ordem = criarOrdem();
-        Pageable pageable = PageRequest.of(0, 10);
-        when(repository.buscarPorStatus(StatusOS.RECEBIDA, pageable)).thenReturn(List.of(ordem));
+        PageQuery query = new PageQuery(0, 10);
+        when(repository.buscarPorStatus(StatusOS.RECEBIDA, query)).thenReturn(List.of(ordem));
 
-        PageImpl<OrdemServicoResponse> pagina = service.listarOrdemServicoEmAberto(StatusOS.RECEBIDA, pageable);
+        PageResult<OrdemServicoResponse> pagina = service.listarOrdemServicoEmAberto(StatusOS.RECEBIDA, query);
 
-        assertThat(pagina.getContent()).hasSize(1);
-        assertThat(pagina.getContent().getFirst().veiculo().placa()).isEqualTo(PLACA);
-        verify(repository).buscarPorStatus(StatusOS.RECEBIDA, pageable);
+        assertThat(pagina.content()).hasSize(1);
+        assertThat(pagina.content().getFirst().veiculo().placa()).isEqualTo(PLACA);
+        verify(repository).buscarPorStatus(StatusOS.RECEBIDA, query);
     }
 
     private OrdemServico criarOrdem() {
