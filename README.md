@@ -69,31 +69,36 @@ Diagramas C4 do sistema: [contexto](docs/ddd/diagramas/c4/01_context_c4_model.pn
 ## Configuração
 
 ```bash
-cp .env.example .env   # ajuste os valores, principalmente DB_PASSWORD e JWT_SECRET
+cp .env.example .env   # ajuste os valores, principalmente DB_PASSWORD, JWT_SECRET, ORCAMENTO_TOKEN_SECRET e WEBHOOK_SECRET
 ```
 
 O `.env` fica fora do versionamento (`.gitignore`). Ele é lido pelo `docker-compose` e, quando a aplicação roda fora do Docker, também pelo Spring (`spring.config.import`).
+
+`ORCAMENTO_TOKEN_SECRET` e `WEBHOOK_SECRET` são obrigatórios e precisam ter pelo menos 32 caracteres; sem eles a aplicação não sobe. Use valores diferentes entre si e do `JWT_SECRET`.
+
+**E-mail:** por padrão, os e-mails vão para o Mailpit, um servidor de desenvolvimento que só captura as mensagens. Para enviar por um servidor real, preencha as variáveis `MAIL_*` do `.env.example`, sem mudar o código. Nesse caso, ajuste também `APP_URL_PUBLICA`, o endereço usado nos links do e-mail: ele precisa abrir no dispositivo do cliente.
 
 Opcionais (não constam no `.env.example`): `DB_POOL_MAX_SIZE` (padrão `10`) e `DB_POOL_MIN_IDLE` (padrão `2`), que ajustam o pool de conexões (Hikari).
 
 ## Execução
 
-**Tudo no Docker (banco + aplicação):**
+**Tudo no Docker (banco + aplicação + Mailpit):**
 
 ```bash
 docker compose up -d --build
 ```
 
-**Aplicação local + banco no Docker:**
+**Aplicação local + banco e Mailpit no Docker:**
 
 ```bash
-docker compose up -d db
+docker compose up -d db mailpit
 cd oficina
 ./mvnw spring-boot:run
 ```
 
 - API: http://localhost:8080
 - Swagger UI: http://localhost:8080/swagger-ui.html
+- E-mails enviados (Mailpit): http://localhost:8025
 
 **Serviços opcionais** (profiles do `docker-compose`, sobem só quando pedidos):
 
@@ -179,7 +184,7 @@ Um resumo dos endpoints, com status de sucesso e de erro, está em [Referência 
 
 ## Autenticação e usuários de demonstração
 
-Todas as rotas exigem um token JWT no header `Authorization: Bearer <token>`, exceto o login e a documentação (Swagger). O token é emitido por `POST /autenticacao/login` e carrega o **perfil** do usuário.
+Todas as rotas exigem um token JWT no header `Authorization: Bearer <token>`, exceto o login, a documentação (Swagger) e a [aprovação externa do orçamento](#aprovação-externa-do-orçamento), que tem proteção própria. O token é emitido por `POST /autenticacao/login` e carrega o **perfil** do usuário.
 
 **Usuários de demonstração** (definidos no `.env`, ver `.env.example`):
 
@@ -280,11 +285,13 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── cadastrar/    abertura da OS, inclusão de serviços e peças/insumos e avanço de status
 │   ├── consultar/    consultas de OS
 │   ├── dominio/      OrdemServicoRepository, DTOs de resposta, exceções e estados da OS (statusos)
+│   ├── orcamento/    decisão do orçamento (regra única), webhook assinado, link do e-mail e token
+│   ├── notificacao/  texto dos e-mails de mudança de status
 │   └── entidades/    OrdemServico, OrdemServicoItem, StatusOS
 ├── funcionario/
 │   ├── dominio/      FuncionarioRepository, FuncionarioResponse, exceções
 │   └── entidades/    Funcionario (responsável pela OS; sem API própria)
-├── config/           JPA, segurança (JWT) e Swagger
+├── config/           JPA, segurança (JWT), Swagger e execução assíncrona
 └── shared/           BaseEntity (persistência), exceções base (excecoes) e tratamento global de erros (web)
 ```
 
@@ -303,7 +310,7 @@ Os artefatos da modelagem do domínio ficam em [`docs/ddd/`](docs/ddd/):
 
 ## Referência das APIs
 
-Todas as rotas abaixo exigem o token JWT de um usuário `ADMIN` (ver [Autenticação](#autenticação-e-usuários-de-demonstração)). Erros seguem o formato `application/problem+json` (RFC 9457).
+Todas as rotas abaixo, menos as da [aprovação externa do orçamento](#aprovação-externa-do-orçamento), exigem o token JWT de um usuário `ADMIN` (ver [Autenticação](#autenticação-e-usuários-de-demonstração)). Erros seguem o formato `application/problem+json` (RFC 9457).
 
 ### Clientes
 
@@ -363,6 +370,30 @@ curl -i -X POST http://localhost:8080/pecas-insumos -H "Authorization: Bearer $T
 curl -i -X POST http://localhost:8080/pecas-insumos/{id}/saidas -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
   -d '{"quantidade":2.5}'
 ```
+
+### Aprovação externa do orçamento
+
+O cliente recebe um e-mail quando o status da OS muda. Quando a OS fica *Aguardando aprovação*, o e-mail traz o valor do orçamento e os links **Aprovar** e **Recusar**. A decisão também pode vir de outro sistema, pelo webhook. As duas entradas e a rota do cliente logado (`/public/os/{id}/aprovar` e `/recusar`) usam a mesma regra, `DecidirOrcamentoService`.
+
+| Operação | Endpoint | Proteção | Sucesso | Erros |
+|---|---|---|---|---|
+| Abrir o link do e-mail | `GET /public/orcamentos/decisao?token=&acao=` | token do link | `200` (página de confirmação; não altera a OS) | `400` link inválido ou expirado |
+| Confirmar a decisão | `POST /public/orcamentos/decisao` (formulário com `token` e `acao`) | token do link | `200` | `400`, `404`, `409` orçamento já decidido |
+| Webhook | `POST /webhooks/orcamentos` | header `X-Assinatura` | `200` | `400` corpo inválido, `401` assinatura ausente ou inválida, `404`, `409` |
+
+- **Token do link:** contém o id da OS e a validade (`ORCAMENTO_TOKEN_VALIDADE_HORAS`, padrão `48`), assinados com `ORCAMENTO_TOKEN_SECRET`.
+- **Confirmação em duas etapas:** o `GET` não registra nada porque filtros de e-mail costumam abrir os links sozinhos.
+- **Assinatura do webhook:** HMAC-SHA256 do corpo, em hexadecimal, calculado com `WEBHOOK_SECRET`.
+- **Repetição:** enquanto a OS está no status dessa decisão, recebê-la de novo responde `200` e não muda nada. Uma decisão diferente responde `409`.
+
+```bash
+CORPO='{"ordemServicoId":"<id da OS>","decisao":"APROVAR"}'   # ou RECUSAR
+ASSINATURA=$(printf '%s' "$CORPO" | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" | awk '{print $NF}')
+curl -i -X POST http://localhost:8080/webhooks/orcamentos -H "Content-Type: application/json" \
+  -H "X-Assinatura: $ASSINATURA" -d "$CORPO"
+```
+
+Na coleção do Postman, a pasta *Aprovação externa do orçamento* calcula a assinatura sozinha: crie a variável `webhook_secret` no ambiente com o valor do seu `.env`.
 
 ## Integração contínua
 

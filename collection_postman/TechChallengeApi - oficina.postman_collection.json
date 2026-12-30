@@ -691,14 +691,15 @@
             "method": "POST",
             "header": [],
             "url": {
-              "raw": "http://localhost:8080/ordens-servico/{{id}}/recusar",
+              "raw": "http://localhost:8080/public/os/{{id}}/recusar",
               "protocol": "http",
               "host": [
                 "localhost"
               ],
               "port": "8080",
               "path": [
-                "ordens-servico",
+                "public",
+                "os",
                 "{{id}}",
                 "recusar"
               ]
@@ -733,6 +734,187 @@
                 "os",
                 "{{id}}",
                 "aprovar"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Aprovação externa do orçamento",
+      "item": [
+        {
+          "name": "Webhook - aprovar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Assina o corpo com HMAC-SHA256, como faria o sistema externo.",
+                  "// Crie a variável webhook_secret no ambiente do Postman com o WEBHOOK_SECRET do seu .env (não salve o valor na coleção).",
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "const corpo = pm.variables.replaceIn(pm.request.body.raw);",
+                  "const assinatura = CryptoJS.HmacSHA256(corpo, pm.environment.get(\"webhook_secret\")).toString();",
+                  "pm.request.headers.upsert({ key: \"X-Assinatura\", value: assinatura });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ordemServicoId\": \"{{id}}\",\n  \"decisao\": \"APROVAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/webhooks/orcamentos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "webhooks",
+                "orcamentos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Webhook - recusar",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Assina o corpo com HMAC-SHA256, como faria o sistema externo.",
+                  "// Crie a variável webhook_secret no ambiente do Postman com o WEBHOOK_SECRET do seu .env (não salve o valor na coleção).",
+                  "const CryptoJS = require(\"crypto-js\");",
+                  "const corpo = pm.variables.replaceIn(pm.request.body.raw);",
+                  "const assinatura = CryptoJS.HmacSHA256(corpo, pm.environment.get(\"webhook_secret\")).toString();",
+                  "pm.request.headers.upsert({ key: \"X-Assinatura\", value: assinatura });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ordemServicoId\": \"{{id}}\",\n  \"decisao\": \"RECUSAR\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/webhooks/orcamentos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "webhooks",
+                "orcamentos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Link do e-mail - aprovar",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "token",
+                  "value": "{{token_orcamento}}",
+                  "type": "text",
+                  "description": "token do link recebido no e-mail (Mailpit: http://localhost:8025)"
+                },
+                {
+                  "key": "acao",
+                  "value": "aprovar",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/public/orcamentos/decisao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "public",
+                "orcamentos",
+                "decisao"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Link do e-mail - recusar",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "token",
+                  "value": "{{token_orcamento}}",
+                  "type": "text",
+                  "description": "token do link recebido no e-mail (Mailpit: http://localhost:8025)"
+                },
+                {
+                  "key": "acao",
+                  "value": "recusar",
+                  "type": "text"
+                }
+              ]
+            },
+            "url": {
+              "raw": "http://localhost:8080/public/orcamentos/decisao",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "public",
+                "orcamentos",
+                "decisao"
               ]
             }
           },

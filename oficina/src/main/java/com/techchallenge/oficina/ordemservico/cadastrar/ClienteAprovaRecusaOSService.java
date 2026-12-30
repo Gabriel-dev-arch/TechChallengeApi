@@ -3,9 +3,9 @@ package com.techchallenge.oficina.ordemservico.cadastrar;
 import com.techchallenge.oficina.autenticacao.dominio.ControleDeAcesso;
 import com.techchallenge.oficina.ordemservico.dominio.OrdemServicoRepository;
 import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoNaoEncontradaException;
-import com.techchallenge.oficina.ordemservico.dominio.exception.TransicaoInvalidaException;
 import com.techchallenge.oficina.ordemservico.entidades.OrdemServico;
-import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
+import com.techchallenge.oficina.ordemservico.orcamento.DecidirOrcamentoService;
+import com.techchallenge.oficina.ordemservico.orcamento.Decisao;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,32 +17,31 @@ public class ClienteAprovaRecusaOSService {
 
     private final OrdemServicoRepository repository;
     private final ControleDeAcesso controleDeAcesso;
+    private final DecidirOrcamentoService decidirOrcamentoService;
 
-    public ClienteAprovaRecusaOSService(OrdemServicoRepository repository, ControleDeAcesso controleDeAcesso) {
+    public ClienteAprovaRecusaOSService(OrdemServicoRepository repository,
+                                        ControleDeAcesso controleDeAcesso,
+                                        DecidirOrcamentoService decidirOrcamentoService) {
         this.repository = repository;
         this.controleDeAcesso = controleDeAcesso;
+        this.decidirOrcamentoService = decidirOrcamentoService;
     }
 
     @Transactional
     public void aprovaOS(UUID id) {
-        OrdemServico os = buscarOSDoCliente(id);
-        repository.saveAndFlush(os.atualizaStatus(StatusOS.APROVADA));
+        verificaDonoDaOs(id);
+        decidirOrcamentoService.decidir(id, Decisao.APROVAR);
     }
 
     /** Recusa o orçamento e devolve ao estoque as peças reservadas para a OS. */
     @Transactional
     public void recusaOS(UUID id) {
-        OrdemServico os = buscarOSDoCliente(id);
-        os.liberarReservas();
-        repository.saveAndFlush(os.atualizaStatus(StatusOS.NEGADA));
+        verificaDonoDaOs(id);
+        decidirOrcamentoService.decidir(id, Decisao.RECUSAR);
     }
 
-    private OrdemServico buscarOSDoCliente(UUID id) {
+    private void verificaDonoDaOs(UUID id) {
         OrdemServico os = repository.findById(id).orElseThrow(() -> new OrdemServicoNaoEncontradaException(id));
         controleDeAcesso.verificarDono(os.getCliente().getDocumento());
-        if (os.getStatus() != StatusOS.AGUARDANDO_APROVACAO) {
-            throw new TransicaoInvalidaException("A ordem de serviço deve estar aguardando aprovação");
-        }
-        return os;
     }
 }

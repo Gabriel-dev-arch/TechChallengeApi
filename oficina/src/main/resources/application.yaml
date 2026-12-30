@@ -38,6 +38,20 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
+  # O padrão aponta para o Mailpit do docker-compose; para um servidor real, preencha as variáveis MAIL_*.
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      "[mail.smtp.auth]": ${MAIL_SMTP_AUTH:false}
+      "[mail.smtp.starttls.enable]": ${MAIL_SMTP_STARTTLS:false}
+      "[mail.smtp.starttls.required]": ${MAIL_SMTP_STARTTLS:false}
+      "[mail.smtp.connectiontimeout]": 5000
+      "[mail.smtp.timeout]": 5000
+      "[mail.smtp.writetimeout]": 5000
+
   # Mensagens de validação em português (ex.: "não deve estar em branco"), independentemente do Accept-Language.
   web:
     locale: pt_BR
@@ -55,13 +69,28 @@ management:
     metrics:
       export:
         enabled: true
+  # Servidor de e-mail fora do ar não derruba a saúde da aplicação: só os avisos daquele período se perdem.
+  health:
+    mail:
+      enabled: false
   metrics:
     tags:
       application: oficina-app
+
+oficina:
+  # Endereço usado nos links do e-mail: precisa abrir no dispositivo do cliente.
+  url-publica: ${APP_URL_PUBLICA:http://localhost:8080}
+  email-remetente: ${MAIL_FROM:oficina@example.com}
+
 seguranca:
   jwt:
     secret: ${JWT_SECRET}
     expiracao-minutos: ${JWT_EXPIRACAO_MINUTOS:60}
+  orcamento:
+    token-secret: ${ORCAMENTO_TOKEN_SECRET}
+    token-validade-horas: ${ORCAMENTO_TOKEN_VALIDADE_HORAS:48}
+  webhook:
+    secret: ${WEBHOOK_SECRET}
   admin:
     username: ${ADMIN_USERNAME}
     password: ${ADMIN_PASSWORD}

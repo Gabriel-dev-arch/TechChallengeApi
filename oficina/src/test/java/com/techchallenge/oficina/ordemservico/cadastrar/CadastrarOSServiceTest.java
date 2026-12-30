@@ -9,6 +9,7 @@ import com.techchallenge.oficina.ordemservico.cadastrar.request.FuncionarioReque
 import com.techchallenge.oficina.ordemservico.cadastrar.request.ItemQuantidadeRequest;
 import com.techchallenge.oficina.ordemservico.cadastrar.request.ServicosRequest;
 import com.techchallenge.oficina.ordemservico.dominio.OrdemServicoRepository;
+import com.techchallenge.oficina.ordemservico.dominio.eventos.StatusOSAlteradoEvent;
 import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoEmAbertoException;
 import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoNaoEncontradaException;
 import com.techchallenge.oficina.ordemservico.dominio.exception.VeiculoNaoEncontradoException;
@@ -31,6 +32,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -64,6 +66,8 @@ class CadastrarOSServiceTest {
     private EstadosOS estadosOS;
     @Mock
     private FinalizarOSService finalizarOSService;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
 
     @InjectMocks
     private CadastrarOSService service;
@@ -241,6 +245,7 @@ class CadastrarOSServiceTest {
         assertThat(response).isNotNull();
         assertThat(os.getStatus()).isEqualTo(StatusOS.AGUARDANDO_APROVACAO);
         verify(repository).saveAndFlush(os);
+        verify(eventPublisher).publishEvent(new StatusOSAlteradoEvent(os));
     }
 
     @Test

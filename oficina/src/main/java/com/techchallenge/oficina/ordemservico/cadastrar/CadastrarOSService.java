@@ -8,6 +8,7 @@ import com.techchallenge.oficina.ordemservico.cadastrar.request.ItemQuantidade;
 import com.techchallenge.oficina.ordemservico.cadastrar.request.ItemQuantidadeRequest;
 import com.techchallenge.oficina.ordemservico.cadastrar.request.ServicosRequest;
 import com.techchallenge.oficina.ordemservico.dominio.OrdemServicoRepository;
+import com.techchallenge.oficina.ordemservico.dominio.eventos.StatusOSAlteradoEvent;
 import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoEmAbertoException;
 import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoNaoEncontradaException;
 import com.techchallenge.oficina.ordemservico.dominio.exception.VeiculoNaoEncontradoException;
@@ -24,6 +25,7 @@ import com.techchallenge.oficina.servicos.entidades.Servico;
 import com.techchallenge.oficina.veiculos.dominio.PlacaValidator;
 import com.techchallenge.oficina.veiculos.dominio.VeiculoRepository;
 import com.techchallenge.oficina.veiculos.entidades.Veiculo;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,11 +43,12 @@ public class CadastrarOSService {
     private final FuncionarioRepository funcionarioRepository;
     private final EstadosOS estadosOS;
     private final FinalizarOSService finalizarOSService;
+    private final ApplicationEventPublisher eventPublisher;
 
     public CadastrarOSService(OrdemServicoRepository repository, VeiculoRepository veiculoRepository,
                               ServicoRepository servicoRepository, PecaInsumoRepository pecaInsumoRepository,
                               FuncionarioRepository funcionarioRepository, EstadosOS estadosOS,
-                              FinalizarOSService finalizarOSService) {
+                              FinalizarOSService finalizarOSService, ApplicationEventPublisher eventPublisher) {
         this.repository = repository;
         this.veiculoRepository = veiculoRepository;
         this.servicoRepository = servicoRepository;
@@ -53,6 +56,7 @@ public class CadastrarOSService {
         this.funcionarioRepository = funcionarioRepository;
         this.estadosOS = estadosOS;
         this.finalizarOSService = finalizarOSService;
+        this.eventPublisher = eventPublisher;
     }
 
     @Transactional
@@ -145,6 +149,7 @@ public class CadastrarOSService {
         }
         osCadastrada.incluirDiagnostico();
         osCadastrada.atualizaStatus(StatusOS.AGUARDANDO_APROVACAO);
+        eventPublisher.publishEvent(new StatusOSAlteradoEvent(osCadastrada));
         return OrdemServicoResponse.from(repository.saveAndFlush(osCadastrada));
     }
 
