@@ -9,7 +9,7 @@ Guia completo, passo a passo, para subir a **Oficina API** (Spring Boot 4 / Java
 - [Estrutura dos manifestos](#estrutura-dos-manifestos)
 - [1. Instalar o Docker](#1-instalar-o-docker)
 - [2. Instalar o kubectl](#2-instalar-o-kubectl)
-- [3. Instalar e iniciar o Minikube](#3-instalar-e-iniciar-o-minikube)
+- [3. Criar o cluster e o banco com Terraform](#3-criar-o-cluster-e-o-banco-com-terraform)
 - [4. Preparar a imagem Docker da aplicação](#4-preparar-a-imagem-docker-da-aplicação)
 - [5. Revisar configurações e segredos](#5-revisar-configurações-e-segredos)
 - [6. Subir o Minikube Dashboard](#6-subir-o-minikube-dashboard)
@@ -28,16 +28,15 @@ Todos os comandos de deploy assumem que você está na raiz do repositório (`Te
 
 ```text
 TechChallengeApi/
+├── infra/                            # Terraform: cluster, namespace e PostgreSQL
 ├── scripts/
 │   ├── oficina-load-test.jmx         # Plano de teste de carga do Apache JMeter
 │   ├── test_scenarios.py             # Testes E2E e carga HTTP
 │   └── test-hpa.sh                   # Gerador de carga in-cluster para validar o HPA
 ├── k8s/
 │   ├── kustomization.yaml            # Orquestra os manifestos e o bloco images:
-│   ├── namespace.yaml                # Namespace "oficina"
 │   ├── configmap.yaml                # Configurações não sensíveis (DB, Hikari, JWT TTL, JVM)
-│   ├── secret.yaml                   # Credenciais do banco, JWT secret e usuários (dev/local)
-│   ├── postgres-statefulset.yaml     # StatefulSet + Service do PostgreSQL 17 (PVC de 5Gi)
+│   ├── secret.yaml                   # JWT secret e usuários (dev/local)
 │   ├── app-deployment.yaml           # Deployment da API (3 réplicas, initContainer, probes)
 │   ├── app-service.yaml              # Service ClusterIP (porta 80 -> 8080)
 │   ├── app-hpa.yaml                  # HorizontalPodAutoscaler (2 a 10 réplicas por CPU)
@@ -141,9 +140,13 @@ kubectl version --client
 
 ---
 
-## 3. Instalar e iniciar o Minikube
+## 3. Criar o cluster e o banco com Terraform
 
-### Instalar o Minikube
+O Terraform cria o cluster Minikube (com o addon `metrics-server` para o HPA), o namespace `oficina` e o PostgreSQL. Siga o [guia de infraestrutura](../infra/README.md), que inclui a definição da senha do banco, e volte aqui com o cluster criado.
+
+### Instalar a CLI do Minikube (opcional)
+
+Usada para inspecionar o cluster
 
 - **macOS (MacPorts):**
   ```bash
@@ -160,29 +163,15 @@ kubectl version --client
   winget install -e --id Kubernetes.minikube
   ```
 
-### Iniciar o cluster
-
-Como o `Deployment` sobe 3 réplicas da API (`250m` CPU / `512Mi` RAM de request cada), além do PostgreSQL e do monitoramento opcional, recomenda-se iniciar o Minikube com pelo menos **4 CPUs** e **8192 MB de memória** (ou `8192 MB` se for subir Prometheus + Grafana):
-
-```bash
-minikube start --driver=docker --cpus=4 --memory=8192
-```
-
-### Habilitar o addon `metrics-server` (necessário para o HPA)
-
-```bash
-minikube addons enable metrics-server
-```
-
 ### Validar o cluster
 
 ```bash
-minikube status
 kubectl get nodes
 kubectl get pods -n kube-system
+kubectl get pods -n oficina
 ```
 
-Aguarde até que o nó esteja com status `Ready`.
+O nó deve estar `Ready` e o pod `postgres-0`, `Running`.
 
 ---
 
@@ -194,7 +183,7 @@ Formas de disponibilizar a imagem da API para o Minikube:
 
 Se quiser usar essa versão diretamente, **não é necessário fazer build local** — pule para o [Passo 5](#5-revisar-configurações-e-segredos).
 
-### Opção B — Construir e publicar em um registry remoto (Docker Hub, GHCR, etc.)
+### Construir e publicar em um registry remoto (Docker Hub, GHCR, etc.)
 
 1. Faça login no seu registry:
    ```bash
@@ -211,9 +200,8 @@ Se quiser usar essa versão diretamente, **não é necessário fazer build local
 
 Antes de aplicar os manifestos, revise:
 
-- **`k8s/configmap.yaml`**: host/porta do banco (`postgres:5432`), pool Hikari, expiração do JWT (`60` min) e `JAVA_TOOL_OPTIONS`.
-- **`k8s/secret.yaml`**: credenciais de desenvolvimento local. Antes de usar em ambiente compartilhado ou produção, substitua os valores (ou utilize External Secrets / Sealed Secrets):
-  - `POSTGRES_PASSWORD` e `SPRING_DATASOURCE_PASSWORD` (**devem ser iguais**)
+- **`k8s/configmap.yaml`**: host/porta do banco (`postgres:5432`), pool Hikari, expiração do JWT (`60` min) e `JAVA_TOOL_OPTIONS`
+- **`k8s/secret.yaml`**: credenciais de desenvolvimento local da aplicação. As do banco ficam no `postgres-secret`, criado pelo Terraform (veja [Senha do banco](../infra/README.md#senha-do-banco)). Antes de usar em ambiente compartilhado ou produção, substitua os valores (ou utilize External Secrets / Sealed Secrets):
   - `SEGURANCA_JWT_SECRET` (**mínimo de 32 caracteres** exigido para HS256)
   - `SEGURANCA_ADMIN_PASSWORD` (padrão local: `admin123`)
   - `SEGURANCA_CLIENTE_PASSWORD` (padrão local: `cliente123`)
@@ -222,17 +210,17 @@ Antes de aplicar os manifestos, revise:
 
 ## 6. Subir o Minikube Dashboard
 
-O Minikube inclui o **Kubernetes Dashboard**, uma interface web para inspecionar pods, deployments, services, HPAs, logs e consumo de recursos do cluster.
+O Minikube inclui o **Kubernetes Dashboard**, uma interface web para inspecionar pods, deployments, services, HPAs, logs e consumo de recursos do cluster
 
 Em um terminal separado, inicie o dashboard:
 
 ### MacOS
 ```bash
-minikube dashboard --url | head -n 1 | xargs -I {} open "{}#/workloads?namespace=oficina"
+minikube -p oficina dashboard --url | head -n 1 | xargs -I {} open "{}#/workloads?namespace=oficina"
 ```
 ### Linux
 ```bash
-minikube dashboard --url | head -n 1 | xargs -I {} xdg-open "{}#/workloads?namespace=oficina"
+minikube -p oficina dashboard --url | head -n 1 | xargs -I {} xdg-open "{}#/workloads?namespace=oficina"
 ```
 
 O comando habilita o addon automaticamente (caso ainda não esteja ativo), inicia o proxy local e abre a interface no navegador padrão. Se preferir apenas exibir a URL sem abrir o navegador automaticamente:
@@ -241,16 +229,15 @@ O comando habilita o addon automaticamente (caso ainda não esteja ativo), inici
 
 ## 7. Fazer o deploy no Minikube
 
-A partir da raiz do repositório, aplique todos os manifestos via Kustomize:
+A partir da raiz do repositório, aplique os manifestos da API via Kustomize (o banco e o namespace já foram criados no [Passo 3](#3-criar-o-cluster-e-o-banco-com-terraform)):
 
 ```bash
 kubectl apply -k k8s/
 ```
 
-Acompanhe a inicialização do PostgreSQL e da API:
+Acompanhe a inicialização da API:
 
 ```bash
-kubectl rollout status statefulset/postgres -n oficina
 kubectl rollout status deployment/oficina-api -n oficina
 ```
 
@@ -269,13 +256,7 @@ kubectl logs -n oficina -l app.kubernetes.io/name=oficina-api --tail=100 -f
 obs: Executar cada comando em uma aba separada no terminal.
 
 ```bash
-   # Prometheus -> http://localhost:9090
-   kubectl port-forward svc/prometheus 9090:9090 -n oficina
-
-   # Grafana -> http://localhost:3000 (usuário: admin | senha: admin)
-   kubectl port-forward svc/grafana 3000:3000 -n oficina
-
-   # Postgres -> http://localhost:5432 (usuário: oficina | senha: oficina)
+   # Postgres -> http://localhost:5432 (usuário: oficina | senha: terraform -chdir=infra output -raw db_password)
    kubectl port-forward svc/postgres 5432:5432 -n oficina
 
    # Posgres -> http://localhost:8080 (usuário: admin | senha: admin123)
@@ -405,10 +386,11 @@ kubectl get events -n oficina --sort-by='.lastTimestamp'
 
 ### Problemas comuns
 
-- **`ImagePullBackOff` ao usar imagem local:** certifique-se de que a imagem foi construída no Docker do Minikube (`eval "$(minikube docker-env)"` ou `minikube image load`) e que `imagePullPolicy` em `k8s/app-deployment.yaml` está como `IfNotPresent` ou `Never`.
-- **HPA exibe `<unknown>` em `TARGETS`:** aguarde ~1 minuto após habilitar o `metrics-server` (`minikube addons enable metrics-server`) e valide com `kubectl top pods -n oficina`.
+- **`ImagePullBackOff` ao usar imagem local:** certifique-se de que a imagem foi construída no Docker do Minikube (`eval "$(minikube -p oficina docker-env)"` ou `minikube -p oficina image load`) e que `imagePullPolicy` em `k8s/app-deployment.yaml` está como `IfNotPresent` ou `Never`.
+- **HPA exibe `<unknown>` em `TARGETS`:** aguarde ~1 minuto após criar o cluster (o Terraform já habilita o `metrics-server`) e valide com `kubectl top pods -n oficina`.
+- **`namespaces "oficina" not found` ou `secret "postgres-secret" not found`:** o `terraform apply` ainda não foi executado ou o contexto do `kubectl` está errado (Passo 3).
 - **Pod `oficina-api` em `Init:0/1`:** o `initContainer` está aguardando o PostgreSQL ficar pronto. Verifique `kubectl logs statefulset/postgres -n oficina` e `kubectl describe pod -n oficina -l app.kubernetes.io/name=postgres`.
-- **Pods em `Pending` por falta de CPU/memória:** reinicie o Minikube com mais recursos (`minikube delete && minikube start --driver=docker --cpus=4 --memory=6144`) ou reduza o número inicial de réplicas em `k8s/app-deployment.yaml`.
+- **Pods em `Pending` por falta de CPU/memória:** aumente `cluster_cpus` e `cluster_memory` em `infra/terraform.tfvars` e recrie o cluster com `terraform destroy` e `apply` (**apaga os dados do banco**) ou reduza o número inicial de réplicas em `k8s/app-deployment.yaml`.
 
 ---
 
@@ -418,16 +400,14 @@ kubectl get events -n oficina --sort-by='.lastTimestamp'
 # Remover monitoramento (se implantado)
 kubectl delete -k k8s/monitoring/
 
-# Remover aplicação, banco e namespace
+# Remover a aplicação (o banco e o namespace continuam)
 kubectl delete -k k8s/
 ```
 
-Para pausar ou remover o cluster Minikube:
+Para pausar o cluster (preserva estado e imagens):
 
 ```bash
-# Pausar o cluster (preserva estado e imagens)
-minikube stop
-
-# Remover completamente o cluster local
-minikube delete
+minikube stop -p oficina
 ```
+
+Para remover o cluster, o namespace e o banco, veja [Remover tudo](../infra/README.md#remover-tudo).

@@ -1,0 +1,5 @@
+cluster_cpus   = 4
+cluster_memory = "8192mb"
+
+# Caso o valor não seja definido, será gerada uma senha aleatória para o banco de dados
+# db_password = "change-me"

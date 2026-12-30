@@ -28,3 +28,10 @@ oficina/target/
 
 # Arquivo env
 .env
+
+# Terraform (o state guarda senhas em texto puro; o .terraform.lock.hcl deve ser versionado)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
