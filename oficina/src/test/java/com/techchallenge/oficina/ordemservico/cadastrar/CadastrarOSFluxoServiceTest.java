@@ -4,6 +4,7 @@ import com.techchallenge.oficina.clientes.entidades.Cliente;
 import com.techchallenge.oficina.funcionario.dominio.*;
 import com.techchallenge.oficina.funcionario.entidades.Funcionario;
 import com.techchallenge.oficina.ordemservico.cadastrar.request.*;
+import com.techchallenge.oficina.ordemservico.cadastrar.request.FuncionarioRequest;
 import com.techchallenge.oficina.ordemservico.dominio.OrdemServicoRepository;
 import com.techchallenge.oficina.ordemservico.dominio.exception.*;
 import com.techchallenge.oficina.ordemservico.dominio.statusos.EstadosOS;
@@ -45,7 +46,7 @@ class CadastrarOSFluxoServiceTest {
         var cliente = new Cliente("Maria", "Silva", "maria@email.com", "52998224725", null);
         return new OrdemServico(status, BigDecimal.ZERO, new ArrayList<>(), List.of(), List.of(), null,
                 new Veiculo("ABC1234", "Fiat", "Uno", 2020, cliente), cliente,
-                new Funcionario("Mecânico", "mecanico@email.com", (short) 1, false, true));
+                new Funcionario("Mecânico", "mecanico@email.com", "1", false, true));
     }
 
     private CadastrarOSRequest request() {

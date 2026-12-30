@@ -139,7 +139,7 @@ class ConsultarOSServiceTest {
                 List.of(servico), List.of(peca),
                 List.of(new ItemQuantidade(peca.getId(), BigDecimal.ONE)),
             "Ruído no motor", veiculo, cliente,
-            new Funcionario("Ana Silva", "ana.silva@empresa.com", (short) 1234, false, true));
+            new Funcionario("Ana Silva", "ana.silva@empresa.com", "1234", false, true));
     }
 
     private void setId(PecaInsumo peca, UUID id) {

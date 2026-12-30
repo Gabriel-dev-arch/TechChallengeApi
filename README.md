@@ -22,6 +22,7 @@ Link para o vídeo da entrega: https://youtu.be/8qXBd_--2aU
 - [Vídeo da entrega](#vídeo-da-entrega)
 - [Referência das APIs](#referência-das-apis)
 - [Integração contínua](#integração-contínua)
+- [Deploy do projeto no kubernetes](#deploy-do-projeto-no-kubernetes-local)
 - [Licença](#licença)
 
 ## Objetivo do projeto
@@ -227,12 +228,14 @@ curl -i http://localhost:8080/clientes -H "Authorization: Bearer $TOKEN"
 .
 ├── .github/workflows/      CI: testes, análise estática e publicação da imagem no GHCR
 ├── docs/ddd/               documentação DDD (event storming, domain storytelling, C4, linguagem ubíqua)
+├── k8s/                    manifests para subir a aplicação e o HPA no Kubernetes (Minikube)
 ├── oficina/                aplicação Spring Boot (Maven)
 │   ├── src/main/java/      código-fonte (detalhado abaixo)
 │   ├── src/main/resources/ application.yaml, migrations Flyway (db/migration), data.sql e provisionamento do Grafana
 │   ├── src/test/           testes unitários e de integração
 │   ├── Dockerfile          build multi-stage da imagem da aplicação
 │   └── pom.xml
+├── scripts/                scripts para carregar dados de exemplo e rodar testes
 ├── docker-compose.yml      banco, aplicação e serviços opcionais (profiles)
 ├── prometheus.yml          configuração de coleta do Prometheus
 └── .env.example            modelo das variáveis de ambiente
@@ -372,6 +375,12 @@ O workflow `.github/workflows/docker-publish.yml` roda a cada push (em qualquer 
 2. relatórios de PMD, SpotBugs e Checkstyle, publicados como artefato `static-analysis-reports`;
 3. build da imagem Docker e push para o GitHub Container Registry (`ghcr.io/<owner>/<repo>`), com a tag do nome da branch e a do SHA do commit; na `main` também com `latest`.
 
+## Deploy do projeto no kubernetes Local
+
+O guia completo para subir a aplicação, o PostgreSQL, o HPA e o monitoramento opcional (Prometheus + Grafana) no Kubernetes com Minikube está em [`k8s/README.md`](k8s/README.md).
+
 ## Licença
 
 Distribuído sob a licença MIT. Veja [`LICENSE`](LICENSE).
+
+

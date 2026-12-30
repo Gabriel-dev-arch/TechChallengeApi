@@ -1,0 +1,1 @@
+ALTER TABLE funcionarios ALTER COLUMN senha_hash TYPE VARCHAR(60);
