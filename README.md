@@ -228,12 +228,14 @@ curl -i http://localhost:8080/clientes -H "Authorization: Bearer $TOKEN"
 .
 ├── .github/workflows/      CI: testes, análise estática e publicação da imagem no GHCR
 ├── docs/ddd/               documentação DDD (event storming, domain storytelling, C4, linguagem ubíqua)
+├── k8s/                    manifests para subir a aplicação e o HPA no Kubernetes (Minikube)
 ├── oficina/                aplicação Spring Boot (Maven)
 │   ├── src/main/java/      código-fonte (detalhado abaixo)
 │   ├── src/main/resources/ application.yaml, migrations Flyway (db/migration), data.sql e provisionamento do Grafana
 │   ├── src/test/           testes unitários e de integração
 │   ├── Dockerfile          build multi-stage da imagem da aplicação
 │   └── pom.xml
+├── scripts/                scripts para carregar dados de exemplo e rodar testes
 ├── docker-compose.yml      banco, aplicação e serviços opcionais (profiles)
 ├── prometheus.yml          configuração de coleta do Prometheus
 └── .env.example            modelo das variáveis de ambiente
@@ -375,7 +377,7 @@ O workflow `.github/workflows/docker-publish.yml` roda a cada push (em qualquer 
 
 ## Deploy do projeto no kubernetes Local
 
-O guia completo para subir a aplicação, o PostgreSQL, o HPA e o monitoramento opcional (Prometheus + Grafana) no Kubernetes com Minikube está em [`oficina/k8s/README.md`](oficina/k8s/README.md).
+O guia completo para subir a aplicação, o PostgreSQL, o HPA e o monitoramento opcional (Prometheus + Grafana) no Kubernetes com Minikube está em [`k8s/README.md`](k8s/README.md).
 
 ## Licença
 

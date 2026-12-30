@@ -24,29 +24,30 @@ Guia completo, passo a passo, para subir a **Oficina API** (Spring Boot 4 / Java
 
 ## Estrutura dos manifestos
 
-Todos os comandos de deploy assumem que você está no diretório `oficina/` do repositório:
+Todos os comandos de deploy assumem que você está na raiz do repositório (`TechChallengeApi/`):
 
 ```text
-oficina/
-├── Dockerfile                        # Build multi-stage (Maven + Temurin 21 JRE Alpine)
+TechChallengeApi/
 ├── scripts/
 │   ├── oficina-load-test.jmx         # Plano de teste de carga do Apache JMeter
 │   ├── test_scenarios.py             # Testes E2E e carga HTTP
 │   └── test-hpa.sh                   # Gerador de carga in-cluster para validar o HPA
-└── k8s/
-    ├── kustomization.yaml            # Orquestra os manifestos e o bloco images:
-    ├── namespace.yaml                # Namespace "oficina"
-    ├── configmap.yaml                # Configurações não sensíveis (DB, Hikari, JWT TTL, JVM)
-    ├── secret.yaml                   # Credenciais do banco, JWT secret e usuários (dev/local)
-    ├── postgres-statefulset.yaml     # StatefulSet + Service do PostgreSQL 17 (PVC de 5Gi)
-    ├── app-deployment.yaml           # Deployment da API (3 réplicas, initContainer, probes)
-    ├── app-service.yaml              # Service ClusterIP (porta 80 -> 8080)
-    ├── app-hpa.yaml                  # HorizontalPodAutoscaler (2 a 10 réplicas por CPU)
-    └── monitoring/                   # Stack opcional de métricas e dashboards
-        ├── kustomization.yaml
-        ├── prometheus-configmap.yaml
-        ├── prometheus.yaml
-        └── grafana.yaml
+├── k8s/
+│   ├── kustomization.yaml            # Orquestra os manifestos e o bloco images:
+│   ├── namespace.yaml                # Namespace "oficina"
+│   ├── configmap.yaml                # Configurações não sensíveis (DB, Hikari, JWT TTL, JVM)
+│   ├── secret.yaml                   # Credenciais do banco, JWT secret e usuários (dev/local)
+│   ├── postgres-statefulset.yaml     # StatefulSet + Service do PostgreSQL 17 (PVC de 5Gi)
+│   ├── app-deployment.yaml           # Deployment da API (3 réplicas, initContainer, probes)
+│   ├── app-service.yaml              # Service ClusterIP (porta 80 -> 8080)
+│   ├── app-hpa.yaml                  # HorizontalPodAutoscaler (2 a 10 réplicas por CPU)
+│   └── monitoring/                   # Stack opcional de métricas e dashboards
+│       ├── kustomization.yaml
+│       ├── prometheus-configmap.yaml
+│       ├── prometheus.yaml
+│       └── grafana.yaml
+└── oficina/
+    └── Dockerfile                    # Build multi-stage (Maven + Temurin 21 JRE Alpine)
 ```
 
 ---
@@ -187,13 +188,9 @@ Aguarde até que o nó esteja com status `Ready`.
 
 ## 4. Preparar a imagem Docker da aplicação
 
-Entre no diretório `oficina/` do repositório:
+Execute os comandos a partir da raiz do repositório.
 
-```bash
-cd oficina
-```
-
-Fßormas de disponibilizar a imagem da API para o Minikube:
+Formas de disponibilizar a imagem da API para o Minikube:
 
 Se quiser usar essa versão diretamente, **não é necessário fazer build local** — pule para o [Passo 5](#5-revisar-configurações-e-segredos).
 
@@ -205,7 +202,7 @@ Se quiser usar essa versão diretamente, **não é necessário fazer build local
    ```
 2. Construa e envie a imagem (substitua `<seu-usuario>` e `<versao>`):
    ```bash
-   docker build -t <seu-usuario>/oficina-api:<versao> .
+   docker build -t <seu-usuario>/oficina-api:<versao> ./oficina
    docker push <seu-usuario>/oficina-api:<versao>
    ```
 ---
@@ -244,7 +241,7 @@ O comando habilita o addon automaticamente (caso ainda não esteja ativo), inici
 
 ## 7. Fazer o deploy no Minikube
 
-A partir do diretório `oficina/`, aplique todos os manifestos via Kustomize:
+A partir da raiz do repositório, aplique todos os manifestos via Kustomize:
 
 ```bash
 kubectl apply -k k8s/
@@ -299,11 +296,11 @@ curl -s http://localhost:8080/actuator/health
 
 ### Popular massa inicial de dados (opcional)
 
-O arquivo `src/main/resources/data.sql` carrega funcionários, clientes, veículos, peças e serviços de exemplo. Execute uma única vez após o Flyway concluir a criação das tabelas:
+O arquivo `oficina/src/main/resources/data.sql` carrega funcionários, clientes, veículos, peças e serviços de exemplo. Execute uma única vez após o Flyway concluir a criação das tabelas:
 
 ```bash
 kubectl exec -i statefulset/postgres -n oficina -- \
-  psql -U oficina -d oficina < src/main/resources/data.sql
+  psql -U oficina -d oficina < oficina/src/main/resources/data.sql
 ```
 
 ### Executar testes ponta a ponta (E2E)
@@ -326,7 +323,7 @@ chmod +x scripts/test-hpa.sh
 1. Crie o `ConfigMap` com o dashboard pré-configurado do projeto:
    ```bash
    kubectl create configmap grafana-dashboard \
-     --from-file=src/main/resources/grafana/dashboards/dashboard.json \
+     --from-file=oficina/src/main/resources/grafana/dashboards/dashboard.json \
      -n oficina \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
@@ -364,7 +361,7 @@ O plano [scripts/oficina-load-test.jmx](../scripts/oficina-load-test.jmx) execut
 
 ### Executar os testes pelo terminal (modo CLI)
 
-A partir do diretório `oficina/`, execute o plano gerando o arquivo `.jtl` e o relatório HTML:
+A partir da raiz do repositório, execute o plano gerando o arquivo `.jtl` e o relatório HTML:
 
 ```bash
 jmeter -n -f -t scripts/oficina-load-test.jmx \
