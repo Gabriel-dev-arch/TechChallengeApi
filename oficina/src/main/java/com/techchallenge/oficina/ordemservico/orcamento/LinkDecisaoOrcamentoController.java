@@ -17,18 +17,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Arrays;
-import java.util.UUID;
 
-/**
- * Destino dos links "Aprovar" e "Recusar" do e-mail. O GET só mostra a confirmação, porque filtros de
- * e-mail costumam abrir os links sozinhos; quem registra a decisão é o POST do botão.
- */
-@Tag(name = "Aprovação externa do orçamento", description = "Aprovação e recusa sem login: webhook assinado e link do e-mail")
+/** O GET só mostra a confirmação, porque filtros de e-mail abrem os links sozinhos. Quem decide é o POST. */
+@Tag(name = "Aprovação externa do orçamento")
 @RestController
-@RequestMapping("/public/orcamentos/decisao")
+@RequestMapping(path = "/public/orcamentos/decisao", produces = LinkDecisaoOrcamentoController.HTML)
 public class LinkDecisaoOrcamentoController {
 
-    private static final String HTML = "text/html;charset=UTF-8";
+    static final String HTML = "text/html;charset=UTF-8";
 
     private final TokenDecisaoOrcamento tokenDecisaoOrcamento;
     private final DecidirOrcamentoService decidirOrcamentoService;
@@ -39,7 +35,7 @@ public class LinkDecisaoOrcamentoController {
         this.decidirOrcamentoService = decidirOrcamentoService;
     }
 
-    @GetMapping(produces = HTML)
+    @GetMapping
     @SecurityRequirements
     @Operation(summary = "Abrir a confirmação do link do e-mail", description = "Mostra a página de confirmação, sem alterar a OS")
     public ResponseEntity<String> confirmar(@RequestParam(required = false) String token,
@@ -49,14 +45,13 @@ public class LinkDecisaoOrcamentoController {
         return pagina(HttpStatus.OK, PaginaDecisaoOrcamento.confirmacao(token, decisao));
     }
 
-    @PostMapping(produces = HTML)
+    @PostMapping
     @SecurityRequirements
     @Operation(summary = "Registrar a decisão do link do e-mail", description = "Aprova ou recusa o orçamento da OS indicada pelo token")
     public ResponseEntity<String> decidir(@RequestParam(required = false) String token,
                                           @RequestParam(required = false) String acao) {
         Decisao decisao = decisaoDe(acao);
-        UUID ordemServicoID = tokenDecisaoOrcamento.validar(token);
-        decidirOrcamentoService.decidir(ordemServicoID, decisao);
+        decidirOrcamentoService.decidir(tokenDecisaoOrcamento.validar(token), decisao);
         return pagina(HttpStatus.OK, PaginaDecisaoOrcamento.resultado(decisao));
     }
 
@@ -72,8 +67,7 @@ public class LinkDecisaoOrcamentoController {
 
     @ExceptionHandler({ConflitoException.class, ObjectOptimisticLockingFailureException.class})
     ResponseEntity<String> decisaoJaTomada() {
-        return pagina(HttpStatus.CONFLICT,
-                PaginaDecisaoOrcamento.erro("Este orçamento não está mais aguardando uma decisão."));
+        return pagina(HttpStatus.CONFLICT, PaginaDecisaoOrcamento.erro("Este orçamento não está mais aguardando uma decisão."));
     }
 
     private static Decisao decisaoDe(String acao) {
@@ -83,11 +77,10 @@ public class LinkDecisaoOrcamentoController {
                 .orElseThrow(() -> new TokenDecisaoInvalidoException("O link de aprovação é inválido"));
     }
 
-    /** O token está na URL: o Referrer-Policy impede que o navegador o repasse a outros sites. */
     private static ResponseEntity<String> pagina(HttpStatus status, String html) {
         return ResponseEntity.status(status)
                 .header("Content-Type", HTML)
-                .header("Referrer-Policy", "no-referrer")
+                .header("Referrer-Policy", "no-referrer") // o token está na URL
                 .body(html);
     }
 }

@@ -42,12 +42,6 @@ services:
       WEBHOOK_SECRET: ${WEBHOOK_SECRET}
       APP_URL_PUBLICA: ${APP_URL_PUBLICA:-http://localhost:${APP_PORT:-8080}}
       MAIL_HOST: ${MAIL_HOST:-mailpit}
-      MAIL_PORT: ${MAIL_PORT:-1025}
-      MAIL_USERNAME: ${MAIL_USERNAME:-}
-      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
-      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
-      MAIL_SMTP_STARTTLS: ${MAIL_SMTP_STARTTLS:-false}
-      MAIL_FROM: ${MAIL_FROM:-oficina@example.com}
       ADMIN_USERNAME: ${ADMIN_USERNAME}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
       CLIENTE_USERNAME: ${CLIENTE_USERNAME}
@@ -58,8 +52,7 @@ services:
     networks:
       - oficina-net
 
-  # Servidor de e-mail de desenvolvimento: captura tudo o que a aplicacao envia e mostra em http://localhost:8025.
-  # As portas so abrem nesta maquina, porque os e-mails trazem os links de aprovacao do orcamento.
+  # e-mails de desenvolvimento: http://localhost:8025
   mailpit:
     image: axllent/mailpit:latest
     container_name: oficina-mailpit

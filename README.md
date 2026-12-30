@@ -76,7 +76,7 @@ O `.env` fica fora do versionamento (`.gitignore`). Ele é lido pelo `docker-com
 
 `ORCAMENTO_TOKEN_SECRET` e `WEBHOOK_SECRET` são obrigatórios e precisam ter pelo menos 32 caracteres; sem eles a aplicação não sobe. Use valores diferentes entre si e do `JWT_SECRET`.
 
-**E-mail:** por padrão, os e-mails vão para o Mailpit, um servidor de desenvolvimento que só captura as mensagens. Para enviar por um servidor real, preencha as variáveis `MAIL_*` do `.env.example`, sem mudar o código. Nesse caso, ajuste também `APP_URL_PUBLICA`, o endereço usado nos links do e-mail: ele precisa abrir no dispositivo do cliente.
+**E-mail:** por padrão, os e-mails vão para o Mailpit, um servidor de desenvolvimento que só captura as mensagens.
 
 Opcionais (não constam no `.env.example`): `DB_POOL_MAX_SIZE` (padrão `10`) e `DB_POOL_MIN_IDLE` (padrão `2`), que ajustam o pool de conexões (Hikari).
 

@@ -6,18 +6,14 @@ import com.techchallenge.oficina.ordemservico.orcamento.TokenDecisaoOrcamento;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.util.HtmlUtils;
-import org.springframework.web.util.UriComponentsBuilder;
 
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.Locale;
 import java.util.Objects;
 
-/** Monta o e-mail de mudança de status. Aguardando aprovação, inclui o orçamento e os links de decisão. */
 @Component
 public class EmailStatusOS {
-
-    private static final Locale BRASIL = Locale.of("pt", "BR");
 
     private static final String MODELO = """
             <p>Olá, %s!</p>
@@ -26,9 +22,9 @@ public class EmailStatusOS {
             """;
 
     private static final String ORCAMENTO = """
-            <p>Serviços e peças:<br>%s</p>
-            <p>Valor do orçamento: <strong>%s</strong></p>
-            <p><a href="%s">Aprovar orçamento</a> | <a href="%s">Recusar orçamento</a></p>
+            <p>Serviços e peças:<br>%1$s</p>
+            <p>Valor do orçamento: <strong>%2$s</strong></p>
+            <p><a href="%3$s&amp;acao=aprovar">Aprovar orçamento</a> | <a href="%3$s&amp;acao=recusar">Recusar orçamento</a></p>
             """;
 
     private final TokenDecisaoOrcamento tokenDecisaoOrcamento;
@@ -48,27 +44,18 @@ public class EmailStatusOS {
         return MODELO.formatted(
                 escapar(os.getCliente().getFirstName()),
                 escapar(os.getVeiculo().getPlaca()),
-                escapar(os.getStatus().getDescricao()),
+                os.getStatus().getDescricao(),
                 os.getStatus() == StatusOS.AGUARDANDO_APROVACAO ? orcamento(os) : "",
                 os.getId());
     }
 
     private String orcamento(OrdemServico os) {
-        String token = tokenDecisaoOrcamento.gerar(os.getId());
         BigDecimal valor = Objects.requireNonNullElse(os.getOrcamento(), BigDecimal.ZERO);
+        String itens = Objects.requireNonNullElse(os.getDiagnostico(), "").strip();
         return ORCAMENTO.formatted(
-                escapar(Objects.requireNonNullElse(os.getDiagnostico(), "")).strip().replace("\n", "<br>"),
-                NumberFormat.getCurrencyInstance(BRASIL).format(valor),
-                escapar(link(token, "aprovar")),
-                escapar(link(token, "recusar")));
-    }
-
-    private String link(String token, String acao) {
-        return UriComponentsBuilder.fromUriString(urlPublica)
-                .path("/public/orcamentos/decisao")
-                .queryParam("token", token)
-                .queryParam("acao", acao)
-                .toUriString();
+                escapar(itens).replace("\n", "<br>"),
+                NumberFormat.getCurrencyInstance(Locale.of("pt", "BR")).format(valor),
+                urlPublica + "/public/orcamentos/decisao?token=" + tokenDecisaoOrcamento.gerar(os.getId()));
     }
 
     private static String escapar(String texto) {

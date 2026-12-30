@@ -38,7 +38,7 @@ spring:
     enabled: true
     locations: classpath:db/migration
 
-  # O padrão aponta para o Mailpit do docker-compose; para um servidor real, preencha as variáveis MAIL_*.
+  # o padrão é o Mailpit do docker-compose
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
@@ -69,7 +69,7 @@ management:
     metrics:
       export:
         enabled: true
-  # Servidor de e-mail fora do ar não derruba a saúde da aplicação: só os avisos daquele período se perdem.
+  # e-mail fora do ar não deixa a aplicação DOWN
   health:
     mail:
       enabled: false
@@ -78,7 +78,7 @@ management:
       application: oficina-app
 
 oficina:
-  # Endereço usado nos links do e-mail: precisa abrir no dispositivo do cliente.
+  # usado nos links do e-mail, sem barra no final
   url-publica: ${APP_URL_PUBLICA:http://localhost:8080}
   email-remetente: ${MAIL_FROM:oficina@example.com}
 

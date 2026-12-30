@@ -28,13 +28,13 @@ public class DecidirOrcamentoService {
         OrdemServico ordemServico = ordemServicoRepository.findById(ordemServicoID)
                 .orElseThrow(() -> new OrdemServicoNaoEncontradaException(ordemServicoID));
 
-        if (ordemServico.getStatus() == decisao.statusResultante()){
+        if (ordemServico.getStatus() == decisao.statusResultante()) {
             return;
         }
-        if (ordemServico.getStatus() != StatusOS.AGUARDANDO_APROVACAO){
+        if (ordemServico.getStatus() != StatusOS.AGUARDANDO_APROVACAO) {
             throw new TransicaoInvalidaException("A ordem de serviço deve estar aguardando aprovação");
         }
-        if (decisao == Decisao.RECUSAR){
+        if (decisao == Decisao.RECUSAR) {
             ordemServico.liberarReservas();
         }
 

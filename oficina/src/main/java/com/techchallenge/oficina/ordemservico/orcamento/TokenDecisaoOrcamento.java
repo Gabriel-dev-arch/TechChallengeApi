@@ -8,11 +8,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
-/** Token do link enviado por e-mail, no formato {@code idDaOS.expiraEm.assinatura}. */
+/** Formato: idDaOS.expiraEm.assinatura */
 @Component
 public class TokenDecisaoOrcamento {
-
-    private static final String SEPARADOR = ".";
 
     private final AssinaturaHmac assinaturaHmac;
     private final Duration validade;
@@ -25,23 +23,16 @@ public class TokenDecisaoOrcamento {
 
     public String gerar(UUID ordemServicoID) {
         long expiraEm = Instant.now().plus(validade).getEpochSecond();
-        String conteudo = ordemServicoID + SEPARADOR + expiraEm;
-        return conteudo + SEPARADOR + assinaturaHmac.assinar(conteudo);
+        String conteudo = ordemServicoID + "." + expiraEm;
+        return conteudo + "." + assinaturaHmac.assinar(conteudo);
     }
 
-    /** Confere a assinatura e a validade e devolve o id da OS a que o token pertence. */
     public UUID validar(String token) {
         String[] partes = token == null ? new String[0] : token.split("\\.");
-        if (partes.length != 3) {
+        if (partes.length != 3 || !assinaturaHmac.confere(partes[0] + "." + partes[1], partes[2])) {
             throw new TokenDecisaoInvalidoException("O link de aprovação é inválido");
         }
-        String conteudo = partes[0] + SEPARADOR + partes[1];
-        if (!assinaturaHmac.confere(conteudo, partes[2])) {
-            throw new TokenDecisaoInvalidoException("O link de aprovação é inválido");
-        }
-        // só depois da assinatura conferida o conteúdo é confiável
-        Instant expiraEm = Instant.ofEpochSecond(Long.parseLong(partes[1]));
-        if (Instant.now().isAfter(expiraEm)) {
+        if (Instant.now().isAfter(Instant.ofEpochSecond(Long.parseLong(partes[1])))) {
             throw new TokenDecisaoInvalidoException("O link de aprovação expirou");
         }
         return UUID.fromString(partes[0]);

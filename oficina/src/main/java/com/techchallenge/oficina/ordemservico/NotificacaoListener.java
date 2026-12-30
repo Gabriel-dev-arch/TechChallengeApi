@@ -17,7 +17,6 @@ import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.nio.charset.StandardCharsets;
 
-/** Avisa o cliente por e-mail quando o status da OS muda. */
 @Component
 public class NotificacaoListener {
 
@@ -34,10 +33,7 @@ public class NotificacaoListener {
         this.remetente = remetente;
     }
 
-    /**
-     * Roda depois do commit, para nunca avisar uma mudança que foi desfeita, e em outra thread, para uma falha
-     * ou demora do servidor de e-mail não afetar a operação na OS.
-     */
+    /** Só roda depois do commit e em outra thread: se o e-mail falhar, a OS não é afetada. */
     @Async
     @TransactionalEventListener
     public void notificarMudancaDeStatus(StatusOSAlteradoEvent evento) {

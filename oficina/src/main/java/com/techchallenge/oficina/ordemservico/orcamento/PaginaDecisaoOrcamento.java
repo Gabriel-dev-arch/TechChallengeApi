@@ -2,7 +2,6 @@ package com.techchallenge.oficina.ordemservico.orcamento;
 
 import org.springframework.web.util.HtmlUtils;
 
-/** Páginas simples que o cliente vê ao clicar nos links do e-mail do orçamento. */
 final class PaginaDecisaoOrcamento {
 
     private static final String MODELO = """
@@ -51,6 +50,6 @@ final class PaginaDecisaoOrcamento {
     }
 
     private static String mensagem(String titulo, String texto) {
-        return MODELO.formatted(titulo, "<p>" + HtmlUtils.htmlEscape(texto, "UTF-8") + "</p>");
+        return MODELO.formatted(titulo, "<p>" + texto + "</p>");
     }
 }

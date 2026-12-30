@@ -25,13 +25,11 @@ import java.nio.charset.StandardCharsets;
 public class SecurityConfig {
 
 	private static final String[] ROTAS_PUBLICAS = {
-			"/autenticacao/login", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error", "/actuator/prometheus", "/actuator/health", "/actuator/info"};
+			"/autenticacao/login", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**", "/error", "/actuator/prometheus", "/actuator/health", "/actuator/info",
+			"/public/orcamentos/decisao", "/webhooks/orcamentos"}; // conferem token e assinatura no controller
 
 	/** Rotas do cliente: o service confere o dono do recurso com ControleDeAcesso.verificarDono. */
 	private static final String[] ROTAS_CLIENTE = {"/public/os/**"};
-
-	/** Aprovação do orçamento sem login: quem protege é o token do link ou a assinatura do webhook. */
-	private static final String[] ROTAS_APROVACAO_EXTERNA = {"/public/orcamentos/decisao", "/webhooks/orcamentos"};
 
 	private final SecretKey chave;
 
@@ -50,7 +48,6 @@ public class SecurityConfig {
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(a -> a
 						.requestMatchers(ROTAS_PUBLICAS).permitAll()
-						.requestMatchers(ROTAS_APROVACAO_EXTERNA).permitAll()
 						.requestMatchers(ROTAS_CLIENTE).hasAnyRole(Perfil.ADMIN.name(), Perfil.CLIENTE.name())
 						.anyRequest().hasRole(Perfil.ADMIN.name()))
 				.oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(conversorDePerfis())))
