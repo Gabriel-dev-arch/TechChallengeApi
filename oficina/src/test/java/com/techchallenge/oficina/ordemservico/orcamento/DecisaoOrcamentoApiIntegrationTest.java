@@ -88,7 +88,7 @@ class DecisaoOrcamentoApiIntegrationTest {
             var peca = estoque.saveAndFlush(new PecaInsumo(TipoItem.PECA, "DEC-" + numero, "Filtro", "Filtro de óleo",
                     UnidadeMedida.UN, BigDecimal.TEN, BigDecimal.TEN));
             var funcionario = funcionarios.saveAndFlush(
-                    new Funcionario("Mecânico", "mecanico@email.com", (short) 1, false, true));
+                    new Funcionario("Mecânico", "mecanico@email.com", "1", false, true));
             var cliente = clientes.saveAndFlush(new Cliente("Maria", "Silva", "maria@email.com",
                     String.format("%011d", numero), null));
             var veiculo = veiculos.saveAndFlush(new Veiculo(String.format("DEC%04d", numero), "Fiat", "Uno", 2020, cliente));

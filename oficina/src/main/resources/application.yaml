@@ -19,7 +19,22 @@ spring:
     hikari:
       pool-name: oficina-pool
       maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
-      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: ${DB_POOL_CONNECTION_TIMEOUT:10000}
+      validation-timeout: ${DB_POOL_VALIDATION_TIMEOUT:3000}
+      idle-timeout: ${DB_POOL_IDLE_TIMEOUT:300000}
+      max-lifetime: ${DB_POOL_MAX_LIFETIME:1200000}
+      keepalive-time: ${DB_POOL_KEEPALIVE_TIME:300000}
+      leak-detection-threshold: ${DB_POOL_LEAK_DETECTION_THRESHOLD:60000}
+      data-source-properties:
+        ApplicationName: oficina-api
+        reWriteBatchedInserts: true
+        prepareThreshold: 5
+        preparedStatementCacheQueries: 256
+        preparedStatementCacheSizeMiB: 5
+        tcpKeepAlive: true
+        connectTimeout: 10
+        socketTimeout: 30
 
   jpa:
     # O schema é responsabilidade do Flyway; o Hibernate apenas valida o mapeamento.
@@ -76,6 +91,9 @@ management:
   metrics:
     tags:
       application: oficina-app
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
 
 oficina:
   # usado nos links do e-mail, sem barra no final
@@ -84,7 +102,7 @@ oficina:
 
 seguranca:
   jwt:
-    secret: ${JWT_SECRET}
+    secret: ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98ljknd9sgqoiqsh98
     expiracao-minutos: ${JWT_EXPIRACAO_MINUTOS:60}
   orcamento:
     token-secret: ${ORCAMENTO_TOKEN_SECRET}
@@ -92,9 +110,9 @@ seguranca:
   webhook:
     secret: ${WEBHOOK_SECRET}
   admin:
-    username: ${ADMIN_USERNAME}
-    password: ${ADMIN_PASSWORD}
+    username: admin
+    password: admin123
   cliente:
-    username: ${CLIENTE_USERNAME}
-    password: ${CLIENTE_PASSWORD}
-    documento: ${CLIENTE_DOCUMENTO}
+    username: cliente
+    password: cliente123
+    documento: 12345678909

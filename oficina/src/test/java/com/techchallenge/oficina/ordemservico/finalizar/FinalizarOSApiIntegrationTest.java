@@ -68,7 +68,7 @@ class FinalizarOSApiIntegrationTest {
                     UnidadeMedida.UN, BigDecimal.TEN, BigDecimal.TEN));
             var insumo = estoque.saveAndFlush(new PecaInsumo(TipoItem.INSUMO, "I-" + contador, "Óleo", null,
                     UnidadeMedida.L, BigDecimal.TEN, BigDecimal.TEN));
-            var funcionario = funcionarios.saveAndFlush(new Funcionario("Mecânico", "mecanico@email.com", (short) 1, false, true));
+            var funcionario = funcionarios.saveAndFlush(new Funcionario("Mecânico", "mecanico@email.com", "1", false, true));
             var ids = new ArrayList<UUID>();
             for (int i = 0; i < numeroOrdens; i++) {
                 int numero = CONTADOR.incrementAndGet();

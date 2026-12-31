@@ -304,7 +304,7 @@ class CadastrarOSServiceTest {
     }
 
     private Funcionario criarFuncionario() {
-        return new Funcionario("Ana Silva", "ana.silva@empresa.com", (short) 1234, false, true);
+        return new Funcionario("Ana Silva", "ana.silva@empresa.com", "1234", false, true);
     }
 
     private void setId(Object entity, UUID id) throws ReflectiveOperationException {

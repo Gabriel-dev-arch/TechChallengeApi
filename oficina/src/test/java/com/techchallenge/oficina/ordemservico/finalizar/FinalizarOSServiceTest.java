@@ -53,7 +53,7 @@ class FinalizarOSServiceTest {
         return new OrdemServico(status, BigDecimal.ZERO, List.of(), itens,
                 itens.stream().map(item -> new ItemQuantidade(item.getId(), quantidade)).toList(), null,
                 new Veiculo("ABC1234", "Fiat", "Uno", 2020, cliente), cliente,
-                new Funcionario("Mecânico", "mecanico@email.com", (short) 1, false, true));
+                new Funcionario("Mecânico", "mecanico@email.com", "1", false, true));
     }
 
     @Test
