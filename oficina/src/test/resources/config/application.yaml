@@ -1,5 +1,10 @@
 # valores para os testes não dependerem do .env
 JWT_SECRET: chave-de-teste-com-pelo-menos-32-caracteres
+ORCAMENTO_TOKEN_SECRET: segredo-de-teste-do-link-do-orcamento-32
+WEBHOOK_SECRET: segredo-de-teste-do-webhook-com-32-caracteres
+# porta sem servidor: os testes nunca enviam e-mail, mesmo que o .env aponte para um SMTP real
+MAIL_HOST: localhost
+MAIL_PORT: 1
 ADMIN_USERNAME: admin
 ADMIN_PASSWORD: admin123
 CLIENTE_USERNAME: cliente

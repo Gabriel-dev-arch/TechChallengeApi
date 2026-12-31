@@ -1,6 +1,7 @@
 package com.techchallenge.oficina.shared.web;
 
 import com.techchallenge.oficina.autenticacao.login.CredenciaisInvalidasException;
+import com.techchallenge.oficina.ordemservico.dominio.exception.AssinaturaInvalidaException;
 import com.techchallenge.oficina.servicos.dominio.ServicoNaoEncontradoException;
 import com.techchallenge.oficina.shared.excecoes.ConflitoException;
 import com.techchallenge.oficina.shared.excecoes.RecursoNaoEncontradoException;
@@ -68,8 +69,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
 	}
 
-	@ExceptionHandler(CredenciaisInvalidasException.class)
-	ProblemDetail credenciaisInvalidas(CredenciaisInvalidasException ex) {
+	@ExceptionHandler({CredenciaisInvalidasException.class, AssinaturaInvalidaException.class})
+	ProblemDetail naoAutenticado(RuntimeException ex) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.getMessage());
 	}
 

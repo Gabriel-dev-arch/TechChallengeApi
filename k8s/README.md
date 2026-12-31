@@ -38,6 +38,7 @@ TechChallengeApi/
 │   ├── configmap.yaml                # Configurações não sensíveis (DB, Hikari, JWT TTL, JVM)
 │   ├── secret.yaml                   # Credenciais do banco, JWT secret e usuários (dev/local)
 │   ├── postgres-statefulset.yaml     # StatefulSet + Service do PostgreSQL 17 (PVC de 5Gi)
+│   ├── mailpit.yaml                  # Servidor de e-mail de desenvolvimento (SMTP 1025, página 8025)
 │   ├── app-deployment.yaml           # Deployment da API (3 réplicas, initContainer, probes)
 │   ├── app-service.yaml              # Service ClusterIP (porta 80 -> 8080)
 │   ├── app-hpa.yaml                  # HorizontalPodAutoscaler (2 a 10 réplicas por CPU)
@@ -215,6 +216,7 @@ Antes de aplicar os manifestos, revise:
 - **`k8s/secret.yaml`**: credenciais de desenvolvimento local. Antes de usar em ambiente compartilhado ou produção, substitua os valores (ou utilize External Secrets / Sealed Secrets):
   - `POSTGRES_PASSWORD` e `SPRING_DATASOURCE_PASSWORD` (**devem ser iguais**)
   - `SEGURANCA_JWT_SECRET` (**mínimo de 32 caracteres** exigido para HS256)
+  - `ORCAMENTO_TOKEN_SECRET` e `WEBHOOK_SECRET` (**mínimo de 32 caracteres**, diferentes entre si; sem eles a API não sobe)
   - `SEGURANCA_ADMIN_PASSWORD` (padrão local: `admin123`)
   - `SEGURANCA_CLIENTE_PASSWORD` (padrão local: `cliente123`)
 
@@ -277,6 +279,9 @@ obs: Executar cada comando em uma aba separada no terminal.
 
    # Postgres -> http://localhost:5432 (usuário: oficina | senha: oficina)
    kubectl port-forward svc/postgres 5432:5432 -n oficina
+
+   # Mailpit (e-mails enviados) -> http://localhost:8025
+   kubectl port-forward svc/mailpit 8025:8025 -n oficina
 
    # Posgres -> http://localhost:8080 (usuário: admin | senha: admin123)
    kubectl port-forward svc/oficina-api 8080:80 -n oficina
