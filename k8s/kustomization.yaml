@@ -8,6 +8,7 @@ resources:
   - configmap.yaml
   - secret.yaml
   - postgres-statefulset.yaml
+  - mailpit.yaml
   - app-deployment.yaml
   - app-service.yaml
   - app-hpa.yaml
