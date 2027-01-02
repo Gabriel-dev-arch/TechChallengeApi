@@ -85,7 +85,7 @@ kubectl get hpa "${HPA_NAME}" -n "${NAMESPACE}" >/dev/null
 echo "==> Verificando Metrics Server (kubectl top pods)..."
 if ! kubectl top pods -n "${NAMESPACE}" >/dev/null 2>&1; then
   echo "AVISO: 'kubectl top pods' ainda não retornou métricas."
-  echo "       No Minikube, verifique se o addon está ativo: minikube addons enable metrics-server"
+  echo "       No Minikube, verifique se o addon está ativo: minikube -p oficina addons enable metrics-server"
 fi
 
 TARGET_URL="http://${SERVICE_NAME}.${NAMESPACE}.svc.cluster.local:${SERVICE_PORT}${ENDPOINT}"

@@ -22,6 +22,7 @@ Link para o vídeo da entrega: https://youtu.be/8qXBd_--2aU
 - [Vídeo da entrega](#vídeo-da-entrega)
 - [Referência das APIs](#referência-das-apis)
 - [Integração contínua](#integração-contínua)
+- [Provisionamento com Terraform](#provisionamento-com-terraform)
 - [Deploy do projeto no kubernetes](#deploy-do-projeto-no-kubernetes-local)
 - [Licença](#licença)
 
@@ -228,7 +229,8 @@ curl -i http://localhost:8080/clientes -H "Authorization: Bearer $TOKEN"
 .
 ├── .github/workflows/      CI: testes, análise estática e publicação da imagem no GHCR
 ├── docs/ddd/               documentação DDD (event storming, domain storytelling, C4, linguagem ubíqua)
-├── k8s/                    manifests para subir a aplicação e o HPA no Kubernetes (Minikube)
+├── infra/                  Terraform: cluster Minikube e banco de dados
+├── k8s/                    manifests da API e do HPA (o banco e o namespace ficam em infra/)
 ├── oficina/                aplicação Spring Boot (Maven)
 │   ├── src/main/java/      código-fonte (detalhado abaixo)
 │   ├── src/main/resources/ application.yaml, migrations Flyway (db/migration), data.sql e provisionamento do Grafana
@@ -374,6 +376,19 @@ O workflow `.github/workflows/docker-publish.yml` roda a cada push (em qualquer 
 1. `mvn test` (com Testcontainers);
 2. relatórios de PMD, SpotBugs e Checkstyle, publicados como artefato `static-analysis-reports`;
 3. build da imagem Docker e push para o GitHub Container Registry (`ghcr.io/<owner>/<repo>`), com a tag do nome da branch e a do SHA do commit; na `main` também com `latest`.
+
+## Provisionamento com Terraform
+
+O cluster Minikube, o namespace e o PostgreSQL são criados por código, somente com Terraform. A API é aplicada em seguida com `kubectl`:
+
+```bash
+terraform -chdir=infra init
+terraform -chdir=infra apply
+kubectl config use-context oficina
+kubectl apply -k k8s
+```
+
+Os recursos criados, o desenho da infraestrutura e o passo a passo estão em [`infra/README.md`](infra/README.md).
 
 ## Deploy do projeto no kubernetes Local
 

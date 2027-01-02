@@ -52,7 +52,7 @@ spec:
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
-                  name: oficina-secret
+                  name: postgres-secret
                   key: POSTGRES_USER
       containers:
         - name: oficina-api
@@ -67,6 +67,8 @@ spec:
                 name: oficina-config
             - secretRef:
                 name: oficina-secret
+            - secretRef:
+                name: postgres-secret
           resources:
             requests:
               cpu: "250m"
