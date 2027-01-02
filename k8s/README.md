@@ -32,7 +32,8 @@ TechChallengeApi/
 ├── scripts/
 │   ├── oficina-load-test.jmx         # Plano de teste de carga do Apache JMeter
 │   ├── test_scenarios.py             # Testes E2E e carga HTTP
-│   └── test-hpa.sh                   # Gerador de carga in-cluster para validar o HPA
+│   ├── test-hpa.sh                   # Gerador de carga in-cluster para validar o HPA (Linux/macOS)
+│   └── test-hpa.ps1                  # Gerador de carga in-cluster para validar o HPA (Windows/PowerShell)
 ├── k8s/
 │   ├── kustomization.yaml            # Orquestra os manifestos e o bloco images:
 │   ├── configmap.yaml                # Configurações não sensíveis (DB, Hikari, JWT TTL, JVM)
@@ -210,17 +211,12 @@ Antes de aplicar os manifestos, revise:
 
 ## 6. Subir o Minikube Dashboard
 
-O Minikube inclui o **Kubernetes Dashboard**, uma interface web para inspecionar pods, deployments, services, HPAs, logs e consumo de recursos do cluster
+O Minikube inclui o **Kubernetes Dashboard**, uma interface web para inspecionar pods, deployments, services, HPAs, logs e consumo de recursos do cluster. Através do dashboard serápossível vizualizar de forma melhor o Scaling up e down dos pods so serviço de oficina.
 
-Em um terminal separado, inicie o dashboard:
+**Em um terminal separado, inicie o dashboard**:
 
-### MacOS
 ```bash
-minikube -p oficina dashboard --url | head -n 1 | xargs -I {} open "{}#/workloads?namespace=oficina"
-```
-### Linux
-```bash
-minikube -p oficina dashboard --url | head -n 1 | xargs -I {} xdg-open "{}#/workloads?namespace=oficina"
+minikube -p oficina dashboard
 ```
 
 O comando habilita o addon automaticamente (caso ainda não esteja ativo), inicia o proxy local e abre a interface no navegador padrão. Se preferir apenas exibir a URL sem abrir o navegador automaticamente:
@@ -290,11 +286,25 @@ Com o `port-forward` ativo em outro terminal (requer apenas Python 3, sem depend
 
 ### Testar o HorizontalPodAutoscaler (HPA)
 
-O script `scripts/test-hpa.sh` cria um pod temporário dentro do cluster que envia carga ao `Service` `oficina-api`, distribuindo o tráfego entre todas as réplicas e acompanhando o escalonamento:
+Os scripts `scripts/test-hpa.sh` (Linux/macOS) e `scripts/test-hpa.ps1` (Windows/PowerShell) criam um pod temporário dentro do cluster que envia carga ao `Service` `oficina-api`, distribuindo o tráfego entre todas as réplicas e acompanhando o escalonamento:
+
+**Linux / macOS:**
 
 ```bash
 chmod +x scripts/test-hpa.sh
 ./scripts/test-hpa.sh --workers 24 --duration 180 --wait-scaledown
+```
+
+**Windows (PowerShell):**
+
+```powershell
+.\scripts\test-hpa.ps1 -Workers 24 -Duration 180 -WaitScaledown
+```
+
+Caso o Windows bloqueie a execução de scripts locais pela política de execução do PowerShell, rode com:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\test-hpa.ps1 -Workers 24 -Duration 180 -WaitScaledown
 ```
 
 ---
