@@ -6,8 +6,8 @@ import com.techchallenge.oficina.ordemservico.dominio.exception.OrdemServicoNaoE
 import com.techchallenge.oficina.ordemservico.dominio.response.OrdemServicoResponse;
 import com.techchallenge.oficina.ordemservico.entidades.OrdemServico;
 import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,11 +34,11 @@ public class ConsultarOSService {
 		return OrdemServicoResponse.from(os, os.getStatus());
 	}
 
-	public PageImpl<OrdemServicoResponse> listarOrdemServicoEmAberto(StatusOS statusOs, Pageable pageable) {
-		List<OrdemServicoResponse> encontrado = repository.buscarPorStatus(statusOs, pageable)
+	public PageResult<OrdemServicoResponse> listarOrdemServicoEmAberto(StatusOS statusOs, PageQuery query) {
+		List<OrdemServicoResponse> encontrado = repository.buscarPorStatus(statusOs, query)
 				.stream()
 				.map(OrdemServicoResponse::from).toList();
-		return new PageImpl<>(encontrado, pageable, encontrado.size());
+		return new PageResult<>(encontrado, query.page(), query.size(), encontrado.size());
 	}
 
 	public OrdemServicoResponse buscarOSPeloID(UUID id) {

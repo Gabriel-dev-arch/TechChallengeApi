@@ -4,13 +4,11 @@ import com.techchallenge.oficina.veiculos.dominio.PlacaValidator;
 import com.techchallenge.oficina.veiculos.dominio.VeiculoNaoEncontradoException;
 import com.techchallenge.oficina.veiculos.dominio.VeiculoRepository;
 import com.techchallenge.oficina.veiculos.dominio.VeiculoResponse;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,13 +21,13 @@ public class ConsultarVeiculosService {
 		this.repository = repository;
 	}
 
-	public Page<VeiculoResponse> listar(String placa, Pageable pageable) {
+	public PageResult<VeiculoResponse> listar(String placa, PageQuery query) {
 		if (placa != null && !placa.isBlank()) {
-			List<VeiculoResponse> encontrado = repository.findByPlaca(PlacaValidator.normalizar(placa))
+			var encontrado = repository.findByPlaca(PlacaValidator.normalizar(placa))
 					.map(VeiculoResponse::from).stream().toList();
-			return new PageImpl<>(encontrado, pageable, encontrado.size());
+			return new PageResult<>(encontrado, query.page(), query.size(), encontrado.size());
 		}
-		return repository.findAll(pageable).map(VeiculoResponse::from);
+		return repository.findAll(query).map(VeiculoResponse::from);
 	}
 
 	public VeiculoResponse buscar(UUID id) {

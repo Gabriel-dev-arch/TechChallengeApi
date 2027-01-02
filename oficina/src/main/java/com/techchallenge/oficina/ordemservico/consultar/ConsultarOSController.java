@@ -2,11 +2,12 @@ package com.techchallenge.oficina.ordemservico.consultar;
 
 import com.techchallenge.oficina.ordemservico.dominio.response.OrdemServicoResponse;
 import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.web.PagedModelFactory;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PagedModel;
 import org.springframework.http.ResponseEntity;
@@ -28,9 +29,10 @@ public class ConsultarOSController {
 	@GetMapping
 	@Operation(summary = "Buscar Ordens de Serviço pelo Status", description = "Buscar Ordens de Serviço pelo Status")
 	public PagedModel<OrdemServicoResponse> listar(@RequestParam(defaultValue = "0") @Min(0) int page,
-												   @RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
-												   @RequestParam(required = true) String status) {
-		return new PagedModel<>(service.listarOrdemServicoEmAberto(StatusOS.de(status), PageRequest.of(page, size, Sort.by("createdAt"))));
+												@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
+												@RequestParam(required = true) String status) {
+		return PagedModelFactory.from(service.listarOrdemServicoEmAberto(StatusOS.de(status),
+				new PageQuery(page, size)), Sort.by("createdAt"));
 	}
 
 	@GetMapping("/{id}")

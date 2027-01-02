@@ -4,8 +4,8 @@ import com.techchallenge.oficina.pecasinsumos.dominio.PecaInsumoNaoEncontradoExc
 import com.techchallenge.oficina.pecasinsumos.dominio.PecaInsumoRepository;
 import com.techchallenge.oficina.pecasinsumos.dominio.PecaInsumoResponse;
 import com.techchallenge.oficina.pecasinsumos.dominio.TipoItem;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
@@ -25,11 +25,11 @@ public class ConsultarPecaInsumoService {
                 .orElseThrow(() -> new PecaInsumoNaoEncontradoException(id));
     }
 
-    public Page<PecaInsumoResponse> listar(TipoItem tipo, String nome, Pageable pageable){
+    public PageResult<PecaInsumoResponse> listar(TipoItem tipo, String nome, PageQuery query){
         String filtroNome = "";
         if (nome != null) {
             filtroNome = nome.strip();
         }
-        return pecaInsumoRepository.listarAtivos(tipo, filtroNome, pageable).map(PecaInsumoResponse::from);
+        return pecaInsumoRepository.listarAtivos(tipo, filtroNome, query).map(PecaInsumoResponse::from);
     }
 }

@@ -4,13 +4,11 @@ import com.techchallenge.oficina.clientes.dominio.ClienteNaoEncontradoException;
 import com.techchallenge.oficina.clientes.dominio.ClienteRepository;
 import com.techchallenge.oficina.clientes.dominio.ClienteResponse;
 import com.techchallenge.oficina.clientes.dominio.CpfCnpjValidator;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -23,13 +21,13 @@ public class ConsultarClientesService {
 		this.repository = repository;
 	}
 
-	public Page<ClienteResponse> listar(String documento, Pageable pageable) {
+	public PageResult<ClienteResponse> listar(String documento, PageQuery query) {
 		if (documento != null && !documento.isBlank()) {
-			List<ClienteResponse> encontrado = repository.findByDocumento(CpfCnpjValidator.normalizar(documento))
+			var encontrado = repository.findByDocumento(CpfCnpjValidator.normalizar(documento))
 					.map(ClienteResponse::from).stream().toList();
-			return new PageImpl<>(encontrado, pageable, encontrado.size());
+			return new PageResult<>(encontrado, query.page(), query.size(), encontrado.size());
 		}
-		return repository.findAll(pageable).map(ClienteResponse::from);
+		return repository.findAll(query).map(ClienteResponse::from);
 	}
 
 	public ClienteResponse buscar(UUID id) {

@@ -7,13 +7,13 @@ import com.techchallenge.oficina.ordemservico.dominio.response.OrcamentoResponse
 import com.techchallenge.oficina.ordemservico.dominio.response.OrdemServicoResponse;
 import com.techchallenge.oficina.ordemservico.dominio.response.VeiculoResponse;
 import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
+import com.techchallenge.oficina.shared.pagination.PageResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -64,8 +64,8 @@ class ConsultarOSControllerTest {
     @DisplayName("Deve listar ordens de serviço por status com paginação")
     void deveListarOrdensDeServicoPorStatus() throws Exception {
         OrdemServicoResponse response = criarResponse();
-        PageImpl<OrdemServicoResponse> page = new PageImpl<>(List.of(response));
-        when(service.listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(Pageable.class))).thenReturn(page);
+        var page = new PageResult<>(List.of(response), 0, 10, 1);
+        when(service.listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(PageQuery.class))).thenReturn(page);
 
         mockMvc.perform(get("/ordens-servico")
                         .param("status", "RECEBIDA")
@@ -73,21 +73,24 @@ class ConsultarOSControllerTest {
                         .param("size", "10"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.content[0].diagnostico").value("Ruído no motor"));
+                .andExpect(jsonPath("$.content[0].diagnostico").value("Ruído no motor"))
+                .andExpect(jsonPath("$.page.number").value(0))
+                .andExpect(jsonPath("$.page.size").value(10))
+                .andExpect(jsonPath("$.page.totalElements").value(1));
 
-        verify(service).listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(Pageable.class));
+        verify(service).listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(PageQuery.class));
     }
 
     @Test
     @DisplayName("Aceita o status em minúsculas")
     void deveAceitarStatusEmMinusculas() throws Exception {
-        when(service.listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(criarResponse())));
+        when(service.listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(PageQuery.class)))
+                .thenReturn(new PageResult<>(List.of(criarResponse()), 0, 20, 1));
 
         mockMvc.perform(get("/ordens-servico").param("status", "recebida"))
                 .andExpect(status().isOk());
 
-        verify(service).listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(Pageable.class));
+        verify(service).listarOrdemServicoEmAberto(eq(StatusOS.RECEBIDA), any(PageQuery.class));
     }
 
     @Test

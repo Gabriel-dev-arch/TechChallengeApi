@@ -2,37 +2,27 @@ package com.techchallenge.oficina.ordemservico.dominio;
 
 import com.techchallenge.oficina.ordemservico.entidades.OrdemServico;
 import com.techchallenge.oficina.ordemservico.entidades.StatusOS;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
-import org.springframework.stereotype.Repository;
-import org.springframework.data.jpa.repository.Lock;
-import jakarta.persistence.LockModeType;
+import com.techchallenge.oficina.shared.pagination.PageQuery;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.Optional;
+import java.util.UUID;
 
-@Repository
-public interface OrdemServicoRepository extends JpaRepository<OrdemServico, UUID> {
+public interface OrdemServicoRepository {
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT os FROM OrdemServico os WHERE os.id = :id")
-    Optional<OrdemServico> buscarParaFinalizar(@Param("id") UUID id);
+    Optional<OrdemServico> buscarParaFinalizar(UUID id);
 
     List<OrdemServico> findByVeiculoPlaca(String placa);
 
-    @Query("SELECT os FROM OrdemServico os WHERE os.veiculo.placa = :placa AND os.status NOT IN (" +
-            "com.techchallenge.oficina.ordemservico.entidades.StatusOS.ENTREGUE)")
-    List<OrdemServico> buscarPorPlaca(@Param("placa") String placa);
+    List<OrdemServico> buscarPorPlaca(String placa);
 
-    @Query("SELECT os FROM OrdemServico os WHERE os.veiculo.placa = :placa AND os.status NOT IN (" +
-            "com.techchallenge.oficina.ordemservico.entidades.StatusOS.ENTREGUE, " +
-            "com.techchallenge.oficina.ordemservico.entidades.StatusOS.FINALIZADA)")
-    List<OrdemServico> buscarPorPlacaComOSEmAberto(@Param("placa") String placa);
+    List<OrdemServico> buscarPorPlacaComOSEmAberto(String placa);
 
+    List<OrdemServico> buscarPorStatus(StatusOS status, PageQuery query);
 
-    @Query("SELECT os FROM OrdemServico os WHERE os.status = :status")
-    List<OrdemServico> buscarPorStatus(@Param("status") StatusOS status, Pageable pageable);
+    Optional<OrdemServico> findById(UUID id);
+
+    OrdemServico save(OrdemServico ordemServico);
+
+    OrdemServico saveAndFlush(OrdemServico ordemServico);
 }

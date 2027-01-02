@@ -1,8 +1,8 @@
 package com.techchallenge.oficina.clientes;
 
-import com.techchallenge.oficina.clientes.dominio.ClienteRepository;
+import com.techchallenge.oficina.clientes.infrastructure.persistence.ClienteJpaRepository;
 import com.techchallenge.oficina.support.PostgresTestConfiguration;
-import com.techchallenge.oficina.veiculos.dominio.VeiculoRepository;
+import com.techchallenge.oficina.veiculos.infrastructure.persistence.VeiculoJpaRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,10 +33,10 @@ class ClienteApiIntegrationTest {
 	MockMvc mockMvc;
 
 	@Autowired
-	ClienteRepository repository;
+	ClienteJpaRepository repository;
 
 	@Autowired
-	VeiculoRepository veiculoRepository;
+	VeiculoJpaRepository veiculoRepository;
 
 	@Autowired
 	PasswordEncoder passwordEncoder;

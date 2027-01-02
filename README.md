@@ -44,7 +44,8 @@ Os termos do domínio seguem a [linguagem ubíqua](docs/ddd/linguagem-ubiqua.md)
 
 ## Arquitetura
 
-- **Monolito modular em Vertical Slice:** o código é organizado por funcionalidade (clientes, veículos, serviços, peças e insumos, ordem de serviço). Cada operação (fatia) concentra seu controller, request e service. O que é comum ao módulo fica em `dominio/` (repositório, DTO de resposta, regras/exceções) e `entidades/`. A estrutura completa está em [Estrutura de diretórios](#estrutura-de-diretórios).
+- **Monolito modular com Clean Architecture:** os módulos de clientes, veículos, serviços, peças e insumos, funcionários e ordens de serviço mantêm suas fatias verticais. Os controllers recebem as requisições, os services executam os casos de uso, e os contratos de repositório em `dominio/` definem as portas de saída. As implementações Spring Data JPA ficam em `infrastructure/persistence/`, apontando para dentro do domínio por meio desses contratos.
+- **Camada de domínio:** regras, entidades e contratos independem das interfaces Spring Data. Adaptadores de entrada e persistência são detalhes externos; mudanças neles não alteram os contratos HTTP.
 - **Camada compartilhada (`shared/`):** `BaseEntity` (id UUID, auditoria de datas e versão para concorrência otimista), exceções base e tratamento global de erros no formato `application/problem+json` (RFC 9457).
 - **Persistência:** PostgreSQL via Spring Data JPA, com o schema versionado pelo Flyway.
 - **Segurança:** API *stateless*, protegida por token JWT (Spring Security OAuth2 Resource Server).
@@ -256,6 +257,7 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── atualizar/    PUT    /clientes/{id}
 │   ├── remover/      DELETE /clientes/{id}
 │   ├── dominio/      ClienteRepository, ClienteResponse, validação CPF/CNPJ, exceções
+│   ├── infrastructure/persistence/ ClienteJpaRepository (Spring Data)
 │   └── entidades/    Cliente
 ├── veiculos/
 │   ├── cadastrar/    POST   /veiculos
@@ -263,6 +265,7 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── atualizar/    PUT    /veiculos/{id}
 │   ├── remover/      DELETE /veiculos/{id}
 │   ├── dominio/      VeiculoRepository, VeiculoResponse, validação de placa, exceções
+│   ├── infrastructure/persistence/ VeiculoJpaRepository (Spring Data)
 │   └── entidades/    Veiculo (pertence a um Cliente)
 ├── servicos/
 │   ├── cadastrar/    POST   /servicos
@@ -270,6 +273,7 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── atualizar/    PUT    /servicos/{id}
 │   ├── remover/      DELETE /servicos/{id}
 │   ├── dominio/      ServicoRepository, ServicoResponse, exceções
+│   ├── infrastructure/persistence/ ServicoJpaRepository (Spring Data)
 │   └── entidades/    Servico (catálogo de serviços com valor)
 ├── pecasinsumos/
 │   ├── cadastrar/    POST   /pecas-insumos
@@ -280,18 +284,23 @@ oficina/src/main/java/com/techchallenge/oficina/
 │   ├── remover/      DELETE /pecas-insumos/{id}
 │   ├── reativar/     POST   /pecas-insumos/{id}/reativacao
 │   ├── dominio/      PecaInsumoRepository, PecaInsumoResponse, TipoItem, UnidadeMedida, exceções
+│   ├── infrastructure/persistence/ PecaInsumoJpaRepository (Spring Data)
 │   └── entidades/    PecaInsumo (regras de estoque)
 ├── ordemservico/
 │   ├── cadastrar/    abertura da OS, inclusão de serviços e peças/insumos e avanço de status
 │   ├── consultar/    consultas de OS
 │   ├── dominio/      OrdemServicoRepository, DTOs de resposta, exceções e estados da OS (statusos)
+│   ├── infrastructure/persistence/ OrdemServicoJpaRepository (Spring Data)
 │   └── entidades/    OrdemServico, OrdemServicoItem, StatusOS
 ├── funcionario/
 │   ├── dominio/      FuncionarioRepository, FuncionarioResponse, exceções
+│   ├── infrastructure/persistence/ FuncionarioJpaRepository (Spring Data)
 │   └── entidades/    Funcionario (responsável pela OS; sem API própria)
 ├── config/           JPA, segurança (JWT) e Swagger
-└── shared/           BaseEntity (persistência), exceções base (excecoes) e tratamento global de erros (web)
+└── shared/           BaseEntity, paginação de aplicação (pagination), adaptadores HTTP (web) e exceções base
 ```
+
+Os serviços das fatias representam os casos de uso; eles usam contratos de domínio e tipos de paginação independentes de Spring Data. As consultas Spring Data e a conversão para `PagedModel` ficam nos adaptadores. As entidades mantêm o mapeamento JPA existente para preservar o contrato de persistência.
 
 ## Documentação DDD
 
